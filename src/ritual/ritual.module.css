@@ -1,0 +1,344 @@
+/* The casting ritual. Every moving thing here animates transform/opacity only, driven
+   by the Web Animations API or a single rAF loop, never by React re-rendering. */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: background-color 1100ms var(--ease-emphasised), color 1100ms var(--ease-emphasised);
+}
+/* The reveal happens in a darkened room, as on the phones. */
+.room {
+  background: #0e1912;
+  color: #f0e8d4;
+  --ink: #f0e8d4;
+  --ink-soft: #d8cfb8;
+  --muted: #9a937c;
+  --muted2: #7a7562;
+  --surface: #152218;
+  --hairline: rgba(240, 232, 212, 0.1);
+  --hairline-strong: rgba(240, 232, 212, 0.2);
+  --gold-ink: #c9a45c;
+  --gold: #c9a45c;
+}
+
+.column {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.header { padding: 16px 20px 0; display: flex; justify-content: space-between; align-items: center; }
+.headerLeft { display: flex; align-items: center; gap: 6px; }
+.headerRight { display: flex; align-items: center; gap: 16px; }
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.iconButton {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 10px;
+  margin: -10px;
+  color: var(--muted);
+  display: inline-flex;
+  border-radius: 999px;
+}
+.iconButton svg { width: 18px; height: 18px; }
+
+.question {
+  margin: 0;
+  padding: 24px 28px 0;
+  min-height: 70px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: default;
+}
+.questionWhole { -webkit-line-clamp: unset; }
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer {
+  min-height: 112px;
+  padding: 12px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.hint {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  animation: ds-pulse 1000ms ease-in-out infinite alternate;
+}
+@keyframes ds-pulse { from { opacity: 0.9; } to { opacity: 1; } }
+.autoChip {
+  appearance: none;
+  border: 1px solid var(--hairline-strong);
+  background: none;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: opacity 280ms ease;
+}
+
+/* ── Choose ─────────────────────────────────────────────────────────────── */
+.choose { width: 100%; padding: 0 24px; display: flex; flex-direction: column; gap: 12px; }
+.chooseTitle { font-family: var(--font-serif); font-weight: 500; font-size: 20px; margin: 0; text-align: center; }
+.chooseBody { color: var(--muted); font-size: 14px; text-align: center; margin: 0 0 12px; line-height: 1.5; }
+.option {
+  appearance: none;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 18px;
+  text-align: center;
+  transition: transform 140ms var(--ease-out), border-color 200ms ease;
+}
+.option:active:not(:disabled) { transform: scale(0.98); }
+.option:disabled { opacity: 0.55; cursor: progress; }
+.getReady {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--muted);
+  transition: opacity 240ms ease;
+}
+.getReadyDone { opacity: 0; }
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--gold);
+  border-right-color: transparent;
+  animation: ds-spin 700ms linear infinite;
+}
+.optionPreset { border-color: var(--gold); }
+.optionTitle { display: block; font-family: var(--font-serif); font-weight: 500; font-size: 16px; color: var(--ink); }
+.optionHint { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+
+/* ── Coins ──────────────────────────────────────────────────────────────── */
+.coins { display: flex; gap: 22px; height: 150px; align-items: center; }
+.coinArena {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+.coinLift { will-change: transform; }
+.coin {
+  width: 86px;
+  height: 86px;
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.coinFace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 999px;
+}
+/* The coin's shadow on the table, drawn as its own soft ellipse. A CSS filter on the
+   flipping faces would be flattened by the browser into a visible rectangle. */
+.coinSpot { position: relative; display: flex; flex-direction: column; align-items: center; }
+.coinShadow {
+  width: 74px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40, 28, 10, 0.32), rgba(40, 28, 10, 0));
+  will-change: transform, opacity;
+}
+.coinBack { transform: rotateX(180deg); }
+.coinWrap { perspective: 420px; }
+.lineLabel { margin-top: 30px; }
+
+.hex { display: flex; flex-direction: column; gap: 5px; margin-top: 14px; }
+.hexLine { height: 7px; display: flex; gap: 5px; }
+.hexLine span { flex: 1; border-radius: 1px; background: var(--ink); transition: background-color 400ms ease; }
+.hexLine.newest span { background: var(--gold-ink); }
+.hexLine.empty { align-items: center; opacity: 0.5; }
+.hexLine.empty span { height: 1px; background: var(--hairline-strong); }
+.hexLine.enter { animation: ds-line 420ms var(--ease-out) both; }
+@keyframes ds-line { from { opacity: 0; transform: scaleX(0.6); } to { opacity: 1; transform: none; } }
+
+/* ── Storm ──────────────────────────────────────────────────────────────── */
+.storm { position: relative; width: 320px; height: 320px; perspective: 900px; }
+.stormCard .cardBack { backface-visibility: visible; -webkit-backface-visibility: visible; }
+.stormCard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 92px;
+  height: 148px;
+  margin: -74px 0 0 -46px;
+  will-change: transform;
+}
+
+.cardBack {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--card-back-bottom) url("/img/card_back-360.webp") center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(201, 164, 92, 0.45), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+  backface-visibility: hidden;
+}
+
+/* ── Select ─────────────────────────────────────────────────────────────── */
+.select { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.slots { display: flex; justify-content: center; gap: 10px; padding: 8px 16px 14px; flex-wrap: wrap; }
+.slot {
+  width: 58px;
+  aspect-ratio: 92 / 148;
+  border-radius: 7px;
+  border: 1px dashed var(--hairline-strong);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.slotLabel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--muted);
+}
+.slotFilled { border-style: solid; border-color: transparent; animation: ds-land 380ms var(--ease-out) both; }
+@keyframes ds-land { from { transform: translateY(-40px) scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
+.slotsSpacer { height: 26px; }
+
+/* The shuffled deck, laid out as rows the seeker scrolls through and picks from. */
+.deck {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px 140px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 10px 8px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 90px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 90px), transparent);
+}
+.deckCard {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  aspect-ratio: 92 / 148;
+  border-radius: 7px;
+  transition: transform 220ms var(--ease-out), opacity 300ms ease;
+  animation: ds-deal 520ms var(--ease-out) both;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 87px;
+}
+.deckCard:hover { transform: translateY(-4px); }
+.deckCard:active { transform: scale(0.94); }
+.deckCard:disabled { opacity: 0; pointer-events: none; transform: scale(0.8); }
+@keyframes ds-deal { from { opacity: 0; transform: translateY(24px) rotate(-4deg); } }
+
+/* ── Reveal ─────────────────────────────────────────────────────────────── */
+.pager {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.pager::-webkit-scrollbar { display: none; }
+.page {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 24px;
+}
+.flipWrap { perspective: 1400px; }
+.flipCard {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  width: min(62vw, 260px, calc((100dvh - 360px) * 0.6));
+  min-width: 150px;
+  aspect-ratio: 1080 / 1740;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 900ms var(--ease-emphasised);
+  will-change: transform;
+}
+.flipCard.turned { transform: rotateY(180deg); }
+.flipCard.reversedCard.turned { transform: rotateY(180deg) rotateZ(180deg); }
+.flipSide {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flipFront { transform: rotateY(180deg); background: #1b2e21; box-shadow: 0 0 0 1px rgba(201, 164, 92, 0.35), 0 20px 50px -20px rgba(201, 164, 92, 0.55); }
+.flipFront img { width: 100%; height: 100%; object-fit: cover; }
+.flipBack .cardBack { border-radius: 12px; }
+.glow { animation: ds-glow 1200ms ease-out both; }
+@keyframes ds-glow { 0% { filter: brightness(1.5); } 100% { filter: none; } }
+.caption { text-align: center; min-height: 64px; }
+.captionPos { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.captionName { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 4px 0 0; transition: opacity 400ms ease 300ms; }
+.captionHidden { opacity: 0; }
+.captionRev { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); margin: 2px 0 0; }
+.tapHint { color: var(--muted); font-size: 13px; }
+.dotsRow { display: flex; gap: 8px; justify-content: center; }
+.dot { width: 7px; height: 7px; border-radius: 999px; background: var(--hairline-strong); transition: background-color 300ms ease, transform 300ms var(--ease-out); }
+.dotOn { background: var(--gold); }
+.dotCurrent { transform: scale(1.4); }

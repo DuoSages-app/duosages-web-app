@@ -1,0 +1,117 @@
+/* Phase 5 pages: account & security, support, notices, feedback, your data. */
+
+.groupLabel { margin: 14px 2px 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-ink); }
+.group { border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); overflow: hidden; }
+.note { margin: 6px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.danger { color: var(--blush) !important; }
+.tag { font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); }
+.rowAction {
+  appearance: none;
+  flex: none;
+  border: 1px solid var(--hairline-strong);
+  background: none;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.rowAction:active { transform: scale(0.96); }
+.topAction { appearance: none; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 600; padding: 8px 0; justify-self: end; white-space: nowrap; }
+.center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 40px 18px; }
+.center img { width: 120px; height: 120px; object-fit: contain; }
+.emptyTitle { margin: 0; font-family: var(--font-serif); font-weight: 500; font-size: 19px; }
+.dot { width: 7px; height: 7px; border-radius: 999px; background: var(--gold); flex: none; margin-top: 6px; }
+.dotUrgent { background: var(--blush); }
+.dotSlot { width: 16px; flex: none; display: flex; }
+.when { display: block; margin-top: 6px; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+/* ── Support ───────────────────────────────────────────────────────────── */
+.hello {
+  border-radius: 24px;
+  padding: 22px 20px;
+  background: linear-gradient(180deg, #1e2a44, #0f1a1a);
+  color: #ede7de;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hello h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 26px; }
+.hello p { margin: 0; font-size: 13.5px; line-height: 1.55; color: rgba(237, 231, 222, 0.78); }
+.status { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.statusReplied { color: var(--gold-ink); }
+.preview { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat { appearance: none; border: 1px solid var(--hairline-strong); background: none; color: var(--ink); border-radius: 999px; padding: 9px 14px; font-size: 13px; }
+.cat[aria-pressed="true"] { border-color: var(--forest); background: var(--forest); color: var(--on-forest); }
+.textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  border-radius: 14px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 12px 14px;
+}
+.textarea:focus { outline: none; border-color: var(--gold); }
+.input {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  padding: 12px 14px;
+}
+.input:focus { outline: none; border-color: var(--gold); }
+.count { margin: 4px 2px 0; font-size: 11px; color: var(--muted); text-align: right; }
+
+.thread { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.msg { max-width: 86%; border-radius: 18px; padding: 11px 14px; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msgMine { align-self: flex-end; background: var(--forest); color: var(--on-forest); border-bottom-right-radius: 6px; }
+.msgTheirs { align-self: flex-start; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); border-bottom-left-radius: 6px; }
+.msgFrom { display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.16em; color: var(--gold-ink); margin-bottom: 4px; }
+.msgWhen { display: block; font-size: 10px; opacity: 0.65; margin-top: 4px; }
+.composer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 10px 0 calc(env(safe-area-inset-bottom) + 10px);
+  background: linear-gradient(180deg, transparent, var(--page) 24%);
+}
+.composer textarea { min-height: 46px; max-height: 160px; flex: 1; }
+.send { appearance: none; border: 0; border-radius: 999px; background: var(--forest); color: var(--on-forest); padding: 13px 18px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; }
+.send:disabled { opacity: 0.4; }
+
+/* ── Feedback ──────────────────────────────────────────────────────────── */
+.area { padding: 14px 16px; border-bottom: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 6px; }
+.area:last-child { border-bottom: 0; }
+.areaHead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.areaName { font-size: 15px; font-weight: 500; }
+.areaHint { font-size: 12px; color: var(--muted); }
+.stars { display: flex; gap: 4px; align-items: center; }
+.star { appearance: none; border: 0; background: none; padding: 4px; color: var(--hairline-strong); line-height: 0; }
+.star svg { width: 26px; height: 26px; transition: transform 160ms var(--ease-out), color 160ms ease; }
+.star[data-on="true"] { color: var(--gold); }
+.star:active svg { transform: scale(0.86); }
+.starWord { font-size: 12px; color: var(--muted); margin-left: 6px; min-height: 1em; }
+.ratingLine { font-size: 12px; color: var(--muted); }
+
+/* ── Your data ─────────────────────────────────────────────────────────── */
+.check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.check:last-child { border-bottom: 0; }
+.check input { width: 20px; height: 20px; accent-color: var(--forest); margin: 1px 0 0; flex: none; }
+
+/* ── Report sheet ──────────────────────────────────────────────────────── */
+.reasons { display: flex; flex-direction: column; gap: 6px; }
+.reason { appearance: none; text-align: left; border: 1px solid var(--hairline-strong); background: none; color: var(--ink); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.reason[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); }

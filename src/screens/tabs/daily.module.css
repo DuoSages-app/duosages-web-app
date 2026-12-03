@@ -1,0 +1,47 @@
+.draw { display: flex; gap: 18px; align-items: flex-end; margin-top: 16px; }
+.cardFig, .hexFig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.cardFig { flex: 0 0 46%; }
+.hexFig { flex: 1; align-items: center; padding-bottom: 8px; }
+.card {
+  aspect-ratio: 1080 / 1740;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface2);
+  box-shadow: 0 16px 34px -18px var(--shadow);
+  animation: ds-deal-in 700ms var(--ease-out) both;
+}
+@keyframes ds-deal-in { from { opacity: 0; transform: translateY(16px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+.card img { width: 100%; height: 100%; object-fit: cover; }
+.rev { transform: rotate(180deg); }
+.name { display: block; font-family: var(--font-serif); font-size: 16px; line-height: 1.3; color: var(--ink); text-align: center; }
+.hexFig figcaption, .cardFig figcaption { text-align: center; }
+.revLabel { display: block; font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); margin-top: 2px; }
+.hexNumber { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.drawing { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 28px; }
+.drawing img { animation: ds-bob 2.4s ease-in-out infinite alternate; }
+@keyframes ds-bob { to { transform: translateY(-6px); } }
+.failed { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 16px; border-radius: 16px; background: var(--surface); }
+.insight { margin-top: 24px; display: flex; flex-direction: column; gap: 14px; animation: ds-enter 420ms var(--ease-out) both; }
+.insightTitle { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 21px; }
+.lenses { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface2); border-radius: 999px; padding: 4px; gap: 4px; }
+.lens { appearance: none; border: 0; background: none; padding: 9px 0; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); transition: background-color 200ms ease, color 200ms ease; }
+.lens[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px var(--shadow); }
+.lensBody { animation: ds-fade 260ms ease-out both; }
+.practice { border-top: 1px solid var(--hairline-strong); padding-top: 12px; }
+.practiceLabel { margin: 0 0 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-ink); }
+.actions { display: flex; flex-direction: column; gap: 10px; }
+.talk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  border-radius: 14px;
+  background: var(--forest);
+  color: var(--on-forest);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.footnote { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }

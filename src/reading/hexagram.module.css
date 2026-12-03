@@ -1,0 +1,4 @@
+.lines { display: flex; flex-direction: column; gap: 4px; }
+.line { height: 6px; display: flex; gap: 6px; }
+.line span { flex: 1; background: var(--ink); border-radius: 1px; }
+.moving span { background: var(--gold-ink); }

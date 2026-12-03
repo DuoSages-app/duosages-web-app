@@ -1,0 +1,145 @@
+/* DuoSages Web — design tokens (the twin of ui/theme/Palette.kt) and base styles.
+ *
+ * Warm parchment page, forest-green ink, antique gold metal, dusty plum night sky.
+ * Nothing in the chrome is a neutral grey. Light and dark follow the system unless the
+ * seeker picked one in Settings, which sets data-theme on <html>.
+ *
+ * Motion rule for the whole app: animate only transform and opacity (the compositor
+ * runs those off the main thread), and honour prefers-reduced-motion. */
+
+@font-face { font-family: "Playfair Display"; src: url("/fonts/playfair_semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("/fonts/playfair_bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/sourceserif4_regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/sourceserif4_medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter_regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter_medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter_semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --page: #f2ebda;
+  --surface: #faf5e8;
+  --surface2: #eae1cb;
+  --ink: #24422f;
+  --ink-soft: #3a5643;
+  --muted: #6e6248;
+  --muted2: #8c7e61;
+  --hairline: rgba(36, 66, 47, 0.1);
+  --hairline-strong: rgba(36, 66, 47, 0.2);
+  --accent: #b3873e;
+  --accent-soft: rgba(179, 135, 62, 0.14);
+  --backdrop: #e9dfc8;
+  --card-back-top: #24422f;
+  --card-back-bottom: #16311f;
+  --shadow: rgba(74, 58, 40, 0.16);
+  --gold: #b3873e;
+  --gold-soft: rgba(179, 135, 62, 0.14);
+  --gold-ink: #7f5c1f;
+  --forest: #24422f;
+  --forest-deep: #16311f;
+  --on-forest: #f2ebda;
+  --on-forest-muted: #bfcdb4;
+  --plum: #5f4b8b;
+  --plum-soft: rgba(95, 75, 139, 0.12);
+  --blush: #c4553d;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --gutter: 20px;
+  --max-width: 560px;
+  --tabbar-h: 64px;
+
+  --ease-emphasised: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0e1912; --surface: #152218; --surface2: #1d2c20;
+    --ink: #f0e8d4; --ink-soft: #d8cfb8; --muted: #9a937c; --muted2: #7a7562;
+    --hairline: rgba(240, 232, 212, 0.1); --hairline-strong: rgba(240, 232, 212, 0.2);
+    --accent: #c9a45c; --accent-soft: rgba(201, 164, 92, 0.15); --backdrop: #0a130d;
+    --card-back-top: #1b2e21; --card-back-bottom: #101d14; --shadow: rgba(0, 0, 0, 0.4);
+    --gold: #c9a45c; --gold-soft: rgba(201, 164, 92, 0.15); --gold-ink: #c9a45c;
+    --forest: #1b2e21; --forest-deep: #101d14; --on-forest: #f0e8d4; --on-forest-muted: #9fb295;
+    --plum: #8e7bbe; --plum-soft: rgba(142, 123, 190, 0.16); --blush: #d06a52;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page: #0e1912; --surface: #152218; --surface2: #1d2c20;
+  --ink: #f0e8d4; --ink-soft: #d8cfb8; --muted: #9a937c; --muted2: #7a7562;
+  --hairline: rgba(240, 232, 212, 0.1); --hairline-strong: rgba(240, 232, 212, 0.2);
+  --accent: #c9a45c; --accent-soft: rgba(201, 164, 92, 0.15); --backdrop: #0a130d;
+  --card-back-top: #1b2e21; --card-back-bottom: #101d14; --shadow: rgba(0, 0, 0, 0.4);
+  --gold: #c9a45c; --gold-soft: rgba(201, 164, 92, 0.15); --gold-ink: #c9a45c;
+  --forest: #1b2e21; --forest-deep: #101d14; --on-forest: #f0e8d4; --on-forest-muted: #9fb295;
+  --plum: #8e7bbe; --plum-soft: rgba(142, 123, 190, 0.16); --blush: #d06a52;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body { min-height: 100dvh; }
+#root { min-height: 100dvh; isolation: isolate; }
+
+img { display: block; max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection { background: var(--gold-soft); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* One entrance for screens and sheets: rise and fade, compositor-only. */
+@keyframes ds-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ds-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+
+.ds-enter { animation: ds-enter 420ms var(--ease-out) both; }
+.ds-fade { animation: ds-fade 320ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

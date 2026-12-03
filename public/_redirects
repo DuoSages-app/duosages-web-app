@@ -1,0 +1,3 @@
+# Netlify / Cloudflare Pages: the deck CDN under our own origin, then the SPA fallback.
+/cdn/*  https://cdn.duosages.com/:splat  200
+/*      /index.html                      200
