@@ -3,23 +3,28 @@
 
 import type { ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { useGlassBar } from "../ui/motion";
 import s from "./you.module.css";
 
 export function SubPage(props: { title: string; back?: () => void; right?: ReactNode; children: ReactNode }) {
   const router = useRouter();
+  const bar = useGlassBar<HTMLElement>();
   const back = props.back ?? (() => (window.history.length > 1 ? router.history.back() : void router.navigate({ to: "/you" })));
   return (
     <main className={`${s.page} ds-fade`}>
-      <header className={s.top} style={{ gridTemplateColumns: "72px 1fr 72px" }}>
+      <header ref={bar} className={`${s.top} ds-glass-top`} style={{ gridTemplateColumns: "72px 1fr 72px" }}>
         <button className={s.back} onClick={back} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <h1 className={s.topTitle}>{props.title}</h1>
+        <h1 className={s.topTitle} data-title>
+          {props.title}
+        </h1>
         {props.right ?? <span />}
       </header>
       {props.children}
+      <div className="ds-edge-bottom" aria-hidden />
     </main>
   );
 }

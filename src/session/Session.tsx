@@ -110,7 +110,7 @@ export default function SessionPage(props: { threadId: string | null; seed?: str
       <main className={`${s.page} ds-fade`}>
         <div className={s.scroll}>
           <div className={s.empty}>
-            <img src="/img/mascot_cards.webp" alt="" width={160} height={160} />
+            <img className="ds-mascot" src="/img/mascot_cards.webp" alt="" width={160} height={160} />
             <Display size={26}>A session needs an account</Display>
             <Muted center>It's free, and it's what your readings are written into, so they follow you to every device.</Muted>
             <Button onClick={goToAuth}>Sign in or create an account</Button>

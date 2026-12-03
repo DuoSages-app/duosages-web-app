@@ -107,7 +107,7 @@
 .googleMark { width: 18px; height: 18px; flex: none; }
 
 /* Questions slide in from the side they came from. */
-.question { animation: ds-enter 360ms var(--ease-out) both; display: flex; flex-direction: column; gap: 22px; }
+.question { animation: global(ds-enter) 360ms var(--ease-out) both; display: flex; flex-direction: column; gap: 22px; }
 
 .splash {
   min-height: 100dvh;

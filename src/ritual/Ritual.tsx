@@ -25,7 +25,10 @@ import { entitlement, opensDeck } from "../state/entitlement";
 import { BuildingHex, TossedCoin } from "./Coins";
 import { Storm } from "./Storm";
 import { haptic, play, unlockAudio } from "./sounds";
-import { Button } from "../ui/components/ui";
+import { StageBackdrop } from "../stage/Backdrop";
+import { inkOver, sceneFor, type StageScene } from "../stage/scene";
+import { EMPHASISED } from "../stage/motion";
+import { ContinueButton, RevealPager } from "./Reveal";
 import s from "./ritual.module.css";
 
 type Phase = "choose" | "coins" | "shuffle" | "select" | "reveal" | "complete";
@@ -303,32 +306,12 @@ export function RitualStage({
     return () => clearTimeout(t);
   }, [allTurned]);
 
-  const pager = useRef<HTMLDivElement>(null);
+  // Only the card in front turns, and the pager never moves by itself (RitualScreen.kt).
   const turn = (i: number) => {
     if (revealed[i]) return;
     haptic(20, vibrate);
-    play("card_square", { enabled: sound.current, volume: 0.6 });
     setRevealed((r) => r.map((v, j) => (j === i ? true : v)));
-    // Move on to the next face-down card after the flip has been seen.
-    const next = revealed.findIndex((v, j) => !v && j !== i);
-    if (next >= 0) {
-      setTimeout(() => {
-        const el = pager.current;
-        if (el) el.scrollTo({ left: next * el.clientWidth, behavior: reducedMotion() ? "auto" : "smooth" });
-      }, 1100);
-    }
   };
-  useEffect(() => {
-    const el = pager.current;
-    if (!el || phase !== "reveal") return;
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setPage(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))));
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
-  }, [phase]);
 
   function toReading() {
     if (phase !== "reveal" || !castingRef.current) return;
@@ -340,15 +323,37 @@ export function RitualStage({
 
   // ── Chrome ─────────────────────────────────────────────────────────────────
   const inRoom = phase === "reveal" || phase === "complete";
+  // The room: lit by the card in front once it is turned, by the card back before that.
+  const [backScene, setBackScene] = useState<StageScene | null>(null);
+  const [cardScenes, setCardScenes] = useState<(StageScene | null)[]>([]);
+  useEffect(() => {
+    if (!inRoom) return;
+    let live = true;
+    void sceneFor("/img/card_back-360.webp").then((sc) => live && setBackScene(sc));
+    if (cards) {
+      void Promise.all(
+        cards.map((c) => {
+          const stem = CARD_STEM_BY_CODE.get(c.code);
+          return stem ? sceneFor(plateUrl(deck, stem, "card")) : Promise.resolve(null);
+        }),
+      ).then((list) => live && setCardScenes(list));
+    }
+    return () => void (live = false);
+  }, [inRoom, cards, deck]);
+  const roomScene = inRoom && revealed[page] ? (cardScenes[page] ?? backScene) : backScene;
+  const roomStart = useRef(0);
+  if (inRoom && !roomStart.current) roomStart.current = performance.now();
+  const roomAlpha = () => (roomStart.current ? EMPHASISED(Math.min(1, (performance.now() - roomStart.current) / (reducedMotion() ? 200 : 1100))) : 0);
+  const roomInk = inkOver(roomScene?.topTone);
   const step = phase === "choose" || phase === "coins" ? "01 / 03" : phase === "shuffle" || phase === "select" ? "02 / 03" : "03 / 03";
   const handsOn = !autoRef.current && (phase === "coins" || phase === "select");
   let hint: string | null = null;
   if (phase === "coins" && byHand && linesDrawn === 0 && !tossing && !autoCoins.current) hint = "Tap or press space to cast";
   if (phase === "select") hint = `Choose ${positions.length - picked.length} more`;
-  if (phase === "reveal" && !allTurned) hint = "Tap a card to turn it";
 
   return (
-    <div className={`${s.screen} ${inRoom ? s.room : ""}`}>
+    <div className={`${s.screen} ${inRoom ? s.room : ""}`} style={inRoom ? ({ "--room-ink": roomInk } as React.CSSProperties) : undefined}>
+      {inRoom ? <StageBackdrop scene={roomScene} alpha={roomAlpha} fadeMs={1400} /> : null}
       <div className={s.column}>
         <header className={s.header}>
           <div className={s.headerLeft}>
@@ -446,51 +451,21 @@ export function RitualStage({
           ) : null}
 
           {inRoom && cards ? (
-            <div ref={pager} className={s.pager} aria-roledescription="carousel" aria-label="Your cards">
-              {cards.map((c, i) => {
-                const stem = CARD_STEM_BY_CODE.get(c.code);
-                return (
-                  <section key={c.code} className={s.page} aria-roledescription="slide" aria-label={`${i + 1} of ${cards.length}`}>
-                    <div className={s.flipWrap}>
-                      <button
-                        className={`${s.flipCard} ${revealed[i] ? s.turned : ""} ${c.reversed ? s.reversedCard : ""}`}
-                        onClick={() => turn(i)}
-                        aria-label={revealed[i] ? `${c.name}${c.reversed ? ", reversed" : ""}` : `Turn card ${i + 1}`}
-                      >
-                        <span className={`${s.flipSide} ${s.flipBack}`}>
-                          <span className={s.cardBack} style={{ display: "block" }} />
-                        </span>
-                        <span className={`${s.flipSide} ${s.flipFront} ${revealed[i] ? s.glow : ""}`}>
-                          {stem ? <img src={plateUrl(deck, stem, "card")} alt="" decoding="async" /> : null}
-                        </span>
-                      </button>
-                    </div>
-                    <div className={s.caption}>
-                      <p className={s.captionPos}>{shownPositions[i]}</p>
-                      <p className={`${s.captionName} ${revealed[i] ? "" : s.captionHidden}`}>{c.name}</p>
-                      {revealed[i] && c.reversed ? <p className={s.captionRev}>Reversed</p> : null}
-                    </div>
-                  </section>
-                );
-              })}
-            </div>
+            <RevealPager
+              cards={cards}
+              positions={cards.map((_, i) => shownPositions[i] ?? "")}
+              deck={deck}
+              revealed={revealed}
+              ink={roomInk}
+              onTurn={turn}
+              onPage={setPage}
+            />
           ) : null}
         </div>
 
         <footer className={s.footer}>
-          {inRoom && cards && cards.length > 1 ? (
-            <div className={s.dotsRow} aria-hidden>
-              {cards.map((_, i) => (
-                <span key={i} className={`${s.dot} ${revealed[i] ? s.dotOn : ""} ${i === page ? s.dotCurrent : ""}`} />
-              ))}
-            </div>
-          ) : null}
           {hint ? <span className={s.hint}>{hint}</span> : null}
-          {continueShown ? (
-            <Button className="ds-enter" onClick={toReading} block>
-              Read the cast
-            </Button>
-          ) : null}
+          {continueShown ? <ContinueButton onClick={toReading} /> : null}
           {handsOn && !(phase === "coins" && (linesDrawn >= 6 || autoCoins.current)) && !(phase === "select" && picked.length >= positions.length) ? (
             <button
               className={s.autoChip}

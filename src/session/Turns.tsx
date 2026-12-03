@@ -91,10 +91,14 @@ export function ReadingTurn(props: { reading: SavedReading | null; deleted: bool
 
 export function Thinking() {
   return (
-    <div className={s.thinkingDots} role="status" aria-label="The Sages are thinking">
-      <span />
-      <span />
-      <span />
+    <div className={s.thinking} role="status" aria-label="The Sages are thinking">
+      <img src="/img/mascot_avatar.webp" alt="" width={26} height={26} className={s.thinkingAvatar} />
+      <span className={s.thinkingLabel}>The Sages</span>
+      <span className={s.thinkingDots} aria-hidden>
+        <span />
+        <span />
+        <span />
+      </span>
     </div>
   );
 }

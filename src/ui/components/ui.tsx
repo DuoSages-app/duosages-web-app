@@ -186,6 +186,39 @@ export function Dialog(props: { open: boolean; onClose: () => void; labelledBy: 
       d.close();
     }
   }, [props.open]);
+  // On a phone-width screen the dialog is a bottom sheet (AppBottomSheet.kt): pulled down
+  // past a third of its height, or flicked, it closes.
+  const drag = useRef<{ y0: number; t0: number; dy: number } | null>(null);
+  const onHandleDown = (e: React.PointerEvent) => {
+    const d = ref.current;
+    if (!d || !matchMedia("(max-width: 600px)").matches) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    drag.current = { y0: e.clientY, t0: e.timeStamp, dy: 0 };
+    d.style.transition = "none";
+  };
+  const onHandleMove = (e: React.PointerEvent) => {
+    const g = drag.current;
+    const d = ref.current;
+    if (!g || !d) return;
+    g.dy = Math.max(0, e.clientY - g.y0);
+    d.style.transform = `translate3d(0, ${g.dy}px, 0)`;
+  };
+  const onHandleUp = (e: React.PointerEvent) => {
+    const g = drag.current;
+    const d = ref.current;
+    drag.current = null;
+    if (!g || !d) return;
+    const v = g.dy / Math.max(1, e.timeStamp - g.t0);
+    d.style.transition = "transform 280ms cubic-bezier(0.2, 0, 0, 1)";
+    if (g.dy > d.offsetHeight / 3 || v > 0.9) {
+      d.style.transform = "translate3d(0, 100%, 0)";
+      window.setTimeout(() => {
+        d.style.transform = "";
+        d.style.transition = "";
+        props.onClose();
+      }, 240);
+    } else d.style.transform = "";
+  };
   return (
     <dialog
       ref={ref}
@@ -197,7 +230,14 @@ export function Dialog(props: { open: boolean; onClose: () => void; labelledBy: 
       }}
       onClick={(e) => e.target === ref.current && props.onClose()}
     >
-      {props.open ? <div className={s.dialogBody}>{props.children}</div> : null}
+      {props.open ? (
+        <>
+          <div className={s.sheetHandle} onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} aria-hidden>
+            <span />
+          </div>
+          <div className={s.dialogBody}>{props.children}</div>
+        </>
+      ) : null}
     </dialog>
   );
 }

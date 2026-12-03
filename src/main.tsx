@@ -2,6 +2,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./app/App";
 import "./ui/theme.css";
+import { installSprings } from "./ui/motion";
+
+installSprings();
 
 // Apply a stored appearance choice before the first paint, so a dark-mode choice on a
 // light-mode system never flashes parchment. (No inline script: the CSP forbids it.)

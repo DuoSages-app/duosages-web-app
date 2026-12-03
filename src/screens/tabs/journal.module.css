@@ -21,7 +21,7 @@
   font-weight: 600;
 }
 .filterOn { border-color: var(--gold); color: var(--gold-ink); }
-.filters { border-radius: 16px; background: var(--surface); padding: 14px; margin-bottom: 12px; animation: ds-enter 260ms var(--ease-out) both; }
+.filters { border-radius: 16px; background: var(--surface); padding: 14px; margin-bottom: 12px; animation: global(ds-enter) 260ms var(--ease-out) both; }
 .filterLabel { margin: 4px 0 8px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .chip {

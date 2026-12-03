@@ -72,7 +72,7 @@ export default function FeedbackPage() {
     return (
       <SubPage title="Your feedback" back={() => void navigate({ to: "/you" })}>
         <div className={s.center} style={{ paddingTop: 60 }}>
-          <img src="/img/mascot_avatar.webp" alt="" width={120} height={120} />
+          <img className="ds-mascot" src="/img/mascot_avatar.webp" alt="" width={120} height={120} />
           <Display size={27} bold as="h2">
             {thanksFor(sent)}
           </Display>
@@ -221,7 +221,7 @@ export function MyFeedbackPage() {
         <Muted>Couldn't load your feedback. Check your connection and try again.</Muted>
       ) : list && list.length === 0 ? (
         <div className={s.center}>
-          <img src="/img/mascot_avatar.webp" alt="" width={120} height={120} />
+          <img className="ds-mascot" src="/img/mascot_avatar.webp" alt="" width={120} height={120} />
           <p className={s.emptyTitle}>Nothing here yet</p>
           <Muted center>Tell us how the app is working for you and it will appear here, with anything we say back.</Muted>
           <Button variant="gold" onClick={() => void navigate({ to: "/you/feedback" })}>

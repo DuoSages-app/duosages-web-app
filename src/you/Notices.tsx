@@ -66,7 +66,7 @@ export default function NoticesPage() {
         <Muted>Couldn't load your notices. Check your connection and try again.</Muted>
       ) : list && list.length === 0 ? (
         <div className={s.center}>
-          <img src="/img/mascot_avatar.webp" alt="" width={120} height={120} />
+          <img className="ds-mascot" src="/img/mascot_avatar.webp" alt="" width={120} height={120} />
           <p className={s.emptyTitle}>Nothing to tell you</p>
           <Muted center>Anything about your payments, your plan or a reply from us will appear here.</Muted>
         </div>

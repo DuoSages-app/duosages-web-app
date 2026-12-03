@@ -1,0 +1,125 @@
+/* The reveal: a pager of cards in the lit room (RitualScreen.kt RevealPager). */
+
+.reveal { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+
+.counter { display: flex; align-items: center; gap: 18px; padding: 2px 0 12px; transition: color 600ms ease; }
+.counterText { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 120px; }
+.counterLabel { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+.counterPos { font-size: 9px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; text-align: center; }
+.arrow {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  transition: opacity 200ms ease, scale 160ms var(--ease-out);
+}
+.arrow:active  { --press: 0.92; }
+.arrow:disabled { opacity: 0.25; }
+
+.pager {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  /* The neighbours fade out at the column's edges rather than being cut. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.pager::-webkit-scrollbar { display: none; }
+.page { flex: none; scroll-snap-align: center; display: flex; justify-content: center; padding-top: 22px; }
+.dealt { will-change: transform, opacity; }
+.peek { transform-origin: 50% 40%; will-change: transform, opacity; }
+
+.flipCol { display: flex; flex-direction: column; align-items: center; }
+.cardZone { position: relative; }
+.glow {
+  position: absolute;
+  left: -25%;
+  top: -12.5%;
+  width: 150%;
+  height: 125%;
+  background: radial-gradient(closest-side, rgba(201, 164, 92, 0.55), rgba(201, 164, 92, 0.18) 50%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.swell { position: absolute; inset: 0; }
+.bob { position: absolute; inset: 0; perspective: 1400px; }
+.bobbing { animation: reveal-bob 1.6s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate; }
+@keyframes reveal-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+.flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  outline-offset: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.back, .face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+}
+.face { transform: rotateY(180deg); background: #1b2e21; box-shadow: 0 0 0 1px rgba(201, 164, 92, 0.35), 0 18px 40px -18px rgba(0, 0, 0, 0.7); }
+.back img, .face img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; user-select: none; }
+
+.caption { min-height: 48px; margin-top: 24px; display: flex; justify-content: center; text-align: center; }
+.named { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: global(ds-fade) 360ms ease-out both; }
+.capPos { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #c9a45c; }
+.capName { font-family: var(--font-serif); font-size: 15px; color: var(--ink); }
+.pulse {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  animation: reveal-pulse 1s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+}
+@keyframes reveal-pulse { from { opacity: 0.9; } to { opacity: 1; } }
+
+.continueWrap { position: relative; width: 100%; display: flex; justify-content: center; }
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgba(201, 164, 92, 0.32), rgba(201, 164, 92, 0.08) 60%, transparent);
+  animation: reveal-halo 1.6s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+  pointer-events: none;
+}
+@keyframes reveal-halo { from { opacity: 0.45; transform: scale(1.04, 1.6); } to { opacity: 1; transform: scale(1.1, 2); } }
+.continue {
+  position: relative;
+  appearance: none;
+  border: 0;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 999px;
+  padding: 16px 24px;
+  background: #c9a45c;
+  color: #0e1912;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: scale 160ms var(--ease-out);
+}
+.continue:active  { --press: 0.97; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bobbing, .pulse, .halo { animation: none; }
+}

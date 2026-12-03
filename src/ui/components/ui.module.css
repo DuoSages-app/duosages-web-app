@@ -51,7 +51,7 @@
   will-change: transform;
   user-select: none;
 }
-.button:active:not(:disabled) { transform: scale(0.97); }
+.button:active:not(:disabled)  { --press: 0.97; }
 .button[aria-busy="true"] { cursor: progress; }
 .block { width: 100%; }
 
@@ -149,7 +149,7 @@
   font-weight: 500;
   transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms var(--ease-out);
 }
-.chip:active { transform: scale(0.96); }
+.chip:active  { --press: 0.96; }
 .chip[aria-pressed="true"] { background: var(--forest); color: var(--on-forest); border-color: var(--forest); }
 
 .dots { display: flex; gap: 8px; justify-content: center; }
@@ -165,7 +165,7 @@
   border-radius: 999px;
   border: 2px solid currentColor;
   border-right-color: transparent;
-  animation: ds-spin 700ms linear infinite;
+  animation: global(ds-spin) 700ms linear infinite;
 }
 
 /* Native <dialog>: focus trap, Esc and inert background for free. */
@@ -181,8 +181,26 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.dialog[open] { animation: ds-enter 260ms var(--ease-out) both; }
-.dialog::backdrop { background: rgba(10, 19, 13, 0.45); animation: ds-fade 200ms ease-out both; }
+.dialog[open] { animation: global(ds-enter) 260ms var(--ease-out) both; }
+.sheetHandle { display: none; }
+/* Phone width: a bottom sheet, sliding up on the Standard spring, a handle to pull it down. */
+@media (max-width: 600px) {
+  .dialog {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    max-height: 85dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dialog[open] { animation: ds-sheet-up var(--spring-standard-ms, 420ms) var(--spring-standard, var(--ease-emphasised)) both; }
+  .sheetHandle { display: flex; justify-content: center; padding: 10px 0 0; touch-action: none; cursor: grab; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+  .sheetHandle span { width: 32px; height: 4px; border-radius: 2px; background: var(--hairline-strong); }
+  .dialogBody { padding-top: 14px; }
+  .dialogActions { flex-wrap: wrap; }
+}
+@keyframes ds-sheet-up { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+.dialog::backdrop { background: rgba(10, 19, 13, 0.45); animation: global(ds-fade) 200ms ease-out both; }
 .dialogBody { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
 .dialogActions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
 

@@ -42,11 +42,11 @@ function useOpenSections(): [Set<string>, (k: string) => void] {
   return [open, toggle];
 }
 
-function Section(props: { id: string; title: string; summary: string; open: Set<string>; toggle: (k: string) => void; children: ReactNode }) {
+function Section(props: { id: string; title: string; summary: string; open: Set<string>; toggle: (k: string) => void; children: ReactNode; i?: number }) {
   const isOpen = props.open.has(props.id);
   const bodyId = useId();
   return (
-    <section className={`${s.section} ${isOpen ? s.sectionOpen : ""}`}>
+    <section className={`${s.section} ${isOpen ? s.sectionOpen : ""} ds-reveal`} style={{ "--i": (props.i ?? 0) + 1 } as React.CSSProperties}>
       <button className={s.sectionHead} onClick={() => props.toggle(props.id)} aria-expanded={isOpen} aria-controls={bodyId}>
         <span>
           <span className={s.sectionTitle}>{props.title}</span>
@@ -56,11 +56,10 @@ function Section(props: { id: string; title: string; summary: string; open: Set<
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>
-      {isOpen ? (
-        <div id={bodyId} className={s.sectionBody}>
-          {props.children}
-        </div>
-      ) : null}
+      {/* Always there, folded to nothing: so it can open and close with its height (Group.kt). */}
+      <div id={bodyId} className={s.sectionFold} data-open={isOpen || undefined} inert={!isOpen || undefined}>
+        <div className={s.sectionBody}>{props.children}</div>
+      </div>
     </section>
   );
 }
@@ -179,8 +178,8 @@ export default function You() {
         You
       </h1>
 
-      <section className={s.hero}>
-        <img className={s.heroAvatar} src="/img/mascot_avatar.webp" alt="" width={64} height={64} />
+      <section className={`${s.hero} ds-reveal`}>
+        <img className={`${s.heroAvatar} ds-mascot`} src="/img/mascot_avatar.webp" alt="" width={64} height={64} />
         <div className={s.heroText}>
           <input
             className={s.heroName}
@@ -208,7 +207,7 @@ export default function You() {
         </div>
       ) : null}
 
-      <Section id="account" title="Account" summary={user ? syncLine(status) : "Not signed in · your readings stay on this device"} open={open} toggle={toggle}>
+      <Section i={1} id="account" title="Account" summary={user ? syncLine(status) : "Not signed in · your readings stay on this device"} open={open} toggle={toggle}>
         {user ? (
           <>
             <Row title="Email" sub={user.email ?? ""} />
@@ -231,7 +230,7 @@ export default function You() {
       </Section>
 
       {user ? (
-        <Section id="membership" title="Membership" summary={known ? m.title : "…"} open={open} toggle={toggle}>
+        <Section i={2} id="membership" title="Membership" summary={known ? m.title : "…"} open={open} toggle={toggle}>
           <Row title={m.title} sub={m.sub} />
           <Row
             title={isPlus(e) ? "Your plan" : "DuoSages Plus"}
@@ -244,7 +243,7 @@ export default function You() {
         </Section>
       ) : null}
 
-      <Section
+      <Section i={3}
         id="readings"
         title="Readings"
         summary={[pref.kind === "Pinned" ? pref.spread.name : pref.kind === "AlwaysAsk" ? "Ask for a spread" : "Suggested spread", voice.name, `${depthLabel[depth]} depth`].join(" · ")}
@@ -271,14 +270,14 @@ export default function You() {
         <Toggle title="Cast for me" sub="The coins fall and your cards are drawn without your hand" value={prefs.autoDraw} onChange={(v) => setPref((x) => ({ ...x, autoDraw: v }))} />
       </Section>
 
-      <Section id="daily" title="Daily" summary={prefs.dailyEnabled ? "Daily ritual on" : "Daily ritual off"} open={open} toggle={toggle}>
+      <Section i={4} id="daily" title="Daily" summary={prefs.dailyEnabled ? "Daily ritual on" : "Daily ritual off"} open={open} toggle={toggle}>
         <Toggle title="Daily ritual" sub="A fresh card & line each day" value={prefs.dailyEnabled} onChange={(v) => setPref((x) => ({ ...x, dailyEnabled: v }))} />
         {prefs.dailyEnabled ? (
           <Toggle title="Email delivery" sub="Receive the daily ritual in your inbox" value={prefs.dailyEmail} onChange={(v) => setPref((x) => ({ ...x, dailyEmail: v }))} />
         ) : null}
       </Section>
 
-      <Section
+      <Section i={5}
         id="appearance"
         title="Appearance & sound"
         summary={`${prefs.themeIsDark === null ? "System" : prefs.themeIsDark ? "Dark" : "Light"} · ${prefs.soundEffects ? "sound on" : "sound off"}`}
@@ -308,14 +307,14 @@ export default function You() {
         <Toggle title="Vibration" sub="Feel the coins land and the deck turn, where your browser allows it" value={prefs.vibration} onChange={(v) => setPref((x) => ({ ...x, vibration: v }))} />
       </Section>
 
-      <Section id="privacy" title="Privacy & data" summary={noticed ? `${noticed} thing${noticed === 1 ? "" : "s"} noticed` : "Nothing noticed yet"} open={open} toggle={toggle}>
+      <Section i={6} id="privacy" title="Privacy & data" summary={noticed ? `${noticed} thing${noticed === 1 ? "" : "s"} noticed` : "Nothing noticed yet"} open={open} toggle={toggle}>
         <Row title="What the Sages notice" sub="Review and correct anything wrong." to="/you/attunement" />
         <Row title="Export & import" sub="One file with everything, to keep or to move" to="/you/data" />
         <Row title="Manage your data" sub="Delete sessions, readings or what the Sages noticed" to="/you/manage" />
       </Section>
 
       {user ? (
-        <Section id="help" title="Help & feedback" summary="Notices, support and feedback" open={open} toggle={toggle}>
+        <Section i={7} id="help" title="Help & feedback" summary="Notices, support and feedback" open={open} toggle={toggle}>
           <Row title="Notices" sub="Your payments, your plan and replies from us" to="/you/notices" />
           <Row title="Contact support" sub="Write to the people who make DuoSages" onClick={() => void navigate({ to: "/you/support", search: {} })} />
           <Row title="Share your feedback" sub="What you love, and what could be better" to="/you/feedback" />

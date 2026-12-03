@@ -24,6 +24,8 @@ import {
 } from "../state/entitlement";
 import { Banner, Button, Dialog, DialogActions, Display, Muted } from "../ui/components/ui";
 import s from "./you.module.css";
+import { deckPages, openStage, originOf } from "../stage/store";
+import { hexagramByNumber } from "../data/iching";
 
 export const ICHING_DRAWN_LINES = "drawn";
 
@@ -64,7 +66,7 @@ export default function Decks({ kind }: { kind: "tarot" | "iching" }) {
 
   return (
     <main className={`${s.page} ds-fade`}>
-      <header className={s.top}>
+      <header className={`${s.top} ds-glass-top`}>
         <button className={s.back} onClick={() => void navigate({ to: "/you" })} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 5l-7 7 7 7" />
@@ -83,7 +85,7 @@ export default function Decks({ kind }: { kind: "tarot" | "iching" }) {
 
       <div className={s.deckList}>
         {iching ? (
-          <article className={`${s.deck} ${drawnInUse ? s.deckOn : ""}`}>
+          <article className={`${s.deck} ${drawnInUse ? s.deckOn : ""} ds-reveal`}>
             <div className={s.drawnFigure} aria-hidden>
               {[0, 1, 0, 1, 1, 0].map((yin, i) => (
                 <div key={i} className={s.drawnLine}>
@@ -100,12 +102,12 @@ export default function Decks({ kind }: { kind: "tarot" | "iching" }) {
           </article>
         ) : null}
 
-        {list.map((d) => {
+        {list.map((d, i) => {
           const open = opensDeck(e, d);
           const on = open && (iching ? ichingId === d.id : chosenTarot(d));
           const codes = d.previewCodes.slice(0, 5);
           return (
-            <article key={d.id} className={`${s.deck} ${on ? s.deckOn : ""}`}>
+            <article key={d.id} className={`${s.deck} ${on ? s.deckOn : ""} ds-reveal`} style={{ "--i": i + 1 } as React.CSSProperties}>
               <button className={s.fan} onClick={() => setPreview(d)} aria-label={`Preview ${d.name}`}>
                 {codes.map((code, i) => {
                   const stem = stemOf(d, code);
@@ -187,6 +189,17 @@ function InUse() {
 function PreviewDialog({ deck, onClose }: { deck: DeckTheme | null; onClose: () => void }) {
   const title = useId();
   const codes = deck?.kind === "iching" ? Array.from({ length: 64 }, (_, i) => hexCode(i + 1)) : FULL_TAROT_DECK.map((c) => c.code);
+  const pageList = deck
+    ? deckPages(
+        deck,
+        deck.kind === "iching"
+          ? codes.map((code) => {
+              const h = hexagramByNumber(Number(code.slice(4)));
+              return { code, name: h?.name ?? code, meta: `Hexagram ${Number(code.slice(4))}` };
+            })
+          : FULL_TAROT_DECK.map((c) => ({ code: c.code, name: c.name, meta: c.meta })),
+      )
+    : [];
   return (
     <Dialog open={deck !== null} onClose={onClose} labelledBy={title}>
       {deck ? (
@@ -196,9 +209,22 @@ function PreviewDialog({ deck, onClose }: { deck: DeckTheme | null; onClose: () 
           </Display>
           {deck.tagline ? <Muted>{deck.tagline}</Muted> : null}
           <div className={s.previewGrid}>
-            {codes.map((code) => {
+            {codes.map((code, i) => {
               const stem = stemOf(deck, code);
-              return stem ? <img key={code} src={plateUrl(deck, stem, "thumb")} alt="" loading="lazy" decoding="async" /> : null;
+              return stem ? (
+                <button
+                  key={code}
+                  className={s.previewCell}
+                  aria-label={`Open ${pageList[i]?.name ?? code}`}
+                  onClick={(e) => {
+                    const origin = originOf(e.currentTarget);
+                    onClose();
+                    openStage({ pages: pageList, index: i, origin, title: deck.name });
+                  }}
+                >
+                  <img src={plateUrl(deck, stem, "thumb")} alt="" loading="lazy" decoding="async" />
+                </button>
+              ) : null;
             })}
           </div>
           <DialogActions>

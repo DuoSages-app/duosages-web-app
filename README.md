@@ -44,10 +44,24 @@ src/domain/           casting, oracle context, synthesis, thread and text rules
 src/ritual/           the casting ritual: coins, storm, pick, reveal, sounds
 src/reading/          the reading page and the help card
 src/decks/            deck catalog and plates from the CDN
+src/stage/            the card stage: a card full screen in a room lit by its own colours
+                      (scene.ts builds the room from the plate, no runtime blur), the
+                      meaning sheet, and the spring/tween drivers (motion.ts)
 src/session/          sessions: intake, talk, casting from a session, reporting a reply
 src/you/              You's pages: decks, what the Sages notice, account & security,
                       support, notices, feedback, export & import, manage your data
 ```
+
+## Motion
+
+Ported from the phones' Compose code, numbers included:
+
+- **Card stage** (stage/CardStage.kt): any card in a reading, the daily draw or a deck preview lifts into a full-screen room made from its own artwork, with gold dust and drifting light. Tilt toward the finger, swipe sideways through the spread, pull up (or scroll, or tap the card) for the meaning, pull down to close, hold to turn it over, pinch or ctrl-scroll to zoom. Arrow keys and Esc work too.
+- **Reveal**: neighbours peek in and shrink as you swipe, cards deal in on a spring, only the card in front turns (flip, swell, gold glow settling to an ember), the room takes the colours of the card in front. No auto-advance. `npm run dev` has a demo at `/dev/reveal` that calls nothing.
+- **Glass**: sticky headers soften the page passing under them and tuck their title away while you read down; a soft blurred edge at the bottom of pushed pages.
+- **Everywhere**: the phones' springs are CSS variables (`--spring-snappy` etc., see ui/motion.ts), press gives with a spring release, lists arrive item by item, You sections fold with their height, pushed pages slide over the ones beneath (View Transitions), the tab bar slides away on pushed pages, dialogs are bottom sheets you can pull down on phone widths, mascots idle.
+- Shared keyframes (`ds-enter`, `ds-fade`, `ds-spin`) must be written `global(ds-enter)` inside a `.module.css`, or the build renames them and nothing animates.
+- Not ported yet: the painted splash scene, the onboarding pages' sideways slides, the reading's rotating wait lines, the Journal's reflow on filter, the iOS floating tab pill, haptics outside the ritual and the stage.
 
 ## Rules that keep it compatible with the phones
 

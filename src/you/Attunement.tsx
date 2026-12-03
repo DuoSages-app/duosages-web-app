@@ -36,7 +36,7 @@ export default function AttunementPage() {
 
   return (
     <main className={`${s.page} ds-fade`}>
-      <header className={s.top}>
+      <header className={`${s.top} ds-glass-top`}>
         <button className={s.back} onClick={() => void navigate({ to: "/you" })} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 5l-7 7 7 7" />
@@ -63,8 +63,8 @@ export default function AttunementPage() {
         a[c].length ? (
           <section key={c} className={s.category}>
             <h2 className={s.categoryTitle}>{heading}</h2>
-            {a[c].map((o) => (
-              <article key={o.text} className={s.obs}>
+            {a[c].map((o, i) => (
+              <article key={o.text} className={`${s.obs} ds-reveal`} style={{ "--i": i } as React.CSSProperties}>
                 <span className={s.obsMeta}>{o.pinned ? "Your words" : o.timesSeen > 1 ? `Seen ${o.timesSeen} times` : "Seen once"}</span>
                 <p className={s.obsText}>{o.text}</p>
                 <div className={s.obsActions}>

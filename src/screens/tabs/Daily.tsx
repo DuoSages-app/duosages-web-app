@@ -12,11 +12,15 @@ import { goToAuth } from "../../state/launch";
 import { fmtFullDate } from "../../domain/dates";
 import { castSource } from "../../data/iching";
 import { CARD_STEM_BY_CODE } from "../../data/tarot";
-import { plateUrl, tarotDeckFor, loadCatalog } from "../../decks/decks";
+import { catalog, plateUrl, tarotDeckFor, loadCatalog } from "../../decks/decks";
+import { hexagramPages, openStage, originOf, tarotPages } from "../../stage/store";
+import { localDayKey } from "../../domain/dates";
 import { settings } from "../../state/app";
 import { HexagramLines } from "../../reading/HexagramLines";
 import { Body, Button, Label, Muted } from "../../ui/components/ui";
 import s from "../../app/shell.module.css";
+
+let turnedOn = "";
 import d from "./daily.module.css";
 
 type Lens = "both" | "oracle" | "seer";
@@ -42,6 +46,16 @@ export default function Daily() {
   const deck = tarotDeckFor(deckId);
   const stem = card ? CARD_STEM_BY_CODE.get(card.code) : undefined;
   const hex = hexagram ? castSource(hexagram) : null;
+  const ichingDeckId = useObservable(settings.value, (v) => v.ichingDeckId);
+  const decks = useObservable(catalog);
+  const ichingDeck = decks.find((x) => x.kind === "iching" && x.id === ichingDeckId) ?? null;
+  // The day's card turns over by itself, once per visit per day (DailyScreen.kt).
+  const [turnNow] = useState(() => {
+    const today = localDayKey();
+    if (turnedOn === today) return false;
+    turnedOn = today;
+    return true;
+  });
 
   return (
     <main className={`${s.content} ds-fade`}>
@@ -51,13 +65,29 @@ export default function Daily() {
       {card && hexagram && hex ? (
         <section className={d.draw} aria-label="Today's card and hexagram">
           <figure className={d.cardFig}>
-            <div className={d.card}>{stem ? <img src={plateUrl(deck, stem, "card")} alt="" className={card.reversed ? d.rev : undefined} decoding="async" /> : null}</div>
+            <button
+              className={`${d.card} ${turnNow ? d.turning : ""}`}
+              aria-label={`${card.name}${card.reversed ? ", reversed" : ""}. Open`}
+              onClick={(e) => openStage({ pages: tarotPages([card], deck), index: 0, origin: originOf(e.currentTarget), openSheet: true, title: deck.name })}
+            >
+              <span className={d.cardFace}>{stem ? <img src={plateUrl(deck, stem, "card")} alt="" className={card.reversed ? d.rev : undefined} decoding="async" /> : null}</span>
+              <span className={d.cardBack}>
+                <img src="/img/card_back-360.webp" alt="" />
+              </span>
+            </button>
             <figcaption>
               <span className={d.name}>{card.name}</span>
               {card.reversed ? <span className={d.revLabel}>Reversed</span> : null}
             </figcaption>
           </figure>
-          <figure className={d.hexFig}>
+          <figure
+            className={d.hexFig}
+            role="button"
+            tabIndex={0}
+            aria-label={`${hex.name}. Open`}
+            onClick={(e) => openStage({ pages: hexagramPages(hexagram, ichingDeck), index: 0, origin: originOf(e.currentTarget), openSheet: true, title: ichingDeck?.name ?? "I Ching", cast: hexagram })}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), e.currentTarget.click())}
+          >
             <HexagramLines lines={hexagram.lines} moving size={72} />
             <figcaption>
               <span className={d.hexNumber}>Hexagram {hex.number}</span>
@@ -69,7 +99,7 @@ export default function Daily() {
 
       {state.kind === "loading" ? (
         <div className={d.drawing} aria-busy="true">
-          <img src="/img/mascot_meditate.webp" alt="" width={96} height={96} />
+          <img className="ds-mascot" src="/img/mascot_meditate.webp" alt="" width={96} height={96} />
           <Muted>The Sages are drawing the day…</Muted>
         </div>
       ) : null}

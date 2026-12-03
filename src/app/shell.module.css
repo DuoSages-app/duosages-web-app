@@ -14,6 +14,7 @@
 /* Frosted bar pinned to the bottom. Its own compositor layer, so scrolling the page
    underneath never repaints it. */
 .tabbar {
+  view-transition-name: tabbar;
   position: fixed;
   left: 0;
   right: 0;
@@ -25,7 +26,21 @@
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border-top: 1px solid var(--hairline);
   transform: translateZ(0);
+  transition: transform var(--spring-standard-ms, 300ms) var(--spring-standard, var(--ease-emphasised)), opacity 150ms ease;
 }
+/* Pushed pages: the bar slides away under the screen and comes back on the way out. */
+.tabbar[data-hidden] { transform: translate3d(0, 100%, 0); opacity: 0; pointer-events: none; transition: transform 300ms var(--ease-emphasised), opacity 150ms ease; }
+/* The selected tab's halo: a soft gold pill behind its icon (BottomBar.kt). */
+.halo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 30px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color var(--spring-snappy-ms, 260ms) var(--spring-snappy, ease), color 260ms ease;
+}
+.tab[data-status="active"] .halo { background: var(--gold-soft); color: var(--gold-ink); }
 .tabs {
   max-width: var(--max-width);
   margin: 0 auto;
@@ -49,8 +64,7 @@
   -webkit-user-select: none;
   user-select: none;
 }
-.tab svg { width: 24px; height: 24px; transition: transform 220ms var(--ease-out); }
-.tab:active svg { transform: scale(0.9); }
+.tab svg { width: 22px; height: 22px; }
 .tab[data-status="active"] { color: var(--ink); }
 .indicator {
   position: absolute;
@@ -146,7 +160,7 @@
 
 .itemLink { display: block; text-decoration: none; color: inherit; transition: transform 160ms var(--ease-out), box-shadow 200ms ease; }
 .itemLink:hover { box-shadow: inset 0 0 0 1px var(--hairline-strong); }
-.itemLink:active { transform: scale(0.99); }
+.itemLink:active  { --press: 0.99; }
 
 .askCard {
   margin-top: 18px;
@@ -161,7 +175,7 @@
   box-shadow: 0 14px 30px -18px var(--shadow);
   transition: transform 160ms var(--ease-out);
 }
-.askCard:active { transform: scale(0.985); }
+.askCard:active  { --press: 0.985; }
 .askCard img { flex: none; }
 .askTitle { display: block; font-family: var(--font-display); font-weight: 600; font-size: 22px; }
 .askHint { display: block; margin-top: 2px; font-size: 13px; color: var(--on-forest-muted); line-height: 1.4; }

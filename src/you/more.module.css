@@ -17,7 +17,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
 }
-.rowAction:active { transform: scale(0.96); }
+.rowAction:active  { --press: 0.96; }
 .topAction { appearance: none; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 600; padding: 8px 0; justify-self: end; white-space: nowrap; }
 .center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 40px 18px; }
 .center img { width: 120px; height: 120px; object-fit: contain; }
@@ -115,3 +115,13 @@
 .reasons { display: flex; flex-direction: column; gap: 6px; }
 .reason { appearance: none; text-align: left; border: 1px solid var(--hairline-strong); background: none; color: var(--ink); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
 .reason[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); }
+
+/* Rows arrive one after another, as Reveal staggers the phones' lists. */
+.group > * { animation: global(ds-rise) 420ms var(--ease-emphasised) both; }
+.group > :nth-child(2) { animation-delay: 45ms; }
+.group > :nth-child(3) { animation-delay: 90ms; }
+.group > :nth-child(4) { animation-delay: 135ms; }
+.group > :nth-child(5) { animation-delay: 180ms; }
+.group > :nth-child(6) { animation-delay: 225ms; }
+.group > :nth-child(7) { animation-delay: 270ms; }
+.group > :nth-child(n + 8) { animation-delay: 315ms; }

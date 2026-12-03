@@ -143,3 +143,139 @@ a { color: inherit; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Glass (Glass.kt) ──────────────────────────────────────────────────────
+   A bar lies on the page rather than walling it off: the page runs on beneath it,
+   softened hardest at the screen's edge and clearing to sharp by the bar's lower edge,
+   with no line where the glass ends. Two stacked blurs, each masked, stand in for the
+   phones' progressive blur. */
+.ds-glass-top { position: sticky; top: 0; z-index: 6; }
+.ds-glass-top::before,
+.ds-glass-top::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * env(safe-area-inset-top));
+  bottom: -14px;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ds-glass-top::before {
+  background: color-mix(in srgb, var(--page) 42%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent);
+}
+.ds-glass-top::after {
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 62%);
+  mask-image: linear-gradient(to bottom, #000, transparent 62%);
+}
+/* The title tucks up and away while reading down, and drops back with a little bounce. */
+.ds-glass-top [data-title] {
+  transition: transform var(--spring-title-show-ms, 600ms) var(--spring-title-show, var(--ease-out)), opacity 260ms ease;
+}
+.ds-glass-top[data-hidden] [data-title] {
+  transform: translate3d(0, -44px, 0);
+  opacity: 0;
+  transition: transform var(--spring-title-hide-ms, 300ms) var(--spring-title-hide, var(--ease-emphasised)), opacity 180ms ease;
+}
+
+/* The scroll edge over a tab's page: a short soft band at the top of the screen. */
+.ds-edge-top {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(env(safe-area-inset-top) + 22px);
+  z-index: 6;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--page) 35%, transparent);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+/* The soft bottom edge: pure blur, no tint, rising from nothing to full at the edge. */
+.ds-edge-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom) + 18px + 38px);
+  z-index: 6;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to top, #000 calc(env(safe-area-inset-bottom) + 18px), transparent);
+  mask-image: linear-gradient(to top, #000 calc(env(safe-area-inset-bottom) + 18px), transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ds-glass-top::before { background: color-mix(in srgb, var(--page) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ds-glass-top::after, .ds-edge-top, .ds-edge-bottom { display: none; }
+}
+
+/* ── Press (Press.kt) ──────────────────────────────────────────────────────
+   Anything pressable gives under the finger and springs back with a touch of overshoot.
+   A component sets --press for a gentler or deeper give. */
+:where(button, a[href], [role="button"], summary, [role="tab"]) {
+  transition: scale var(--spring-release-ms, 300ms) var(--spring-release, var(--ease-out));
+}
+:where(button, a[href], [role="button"], summary, [role="tab"]):active:not(:disabled) {
+  scale: var(--press, 0.96);
+  transition: scale 90ms cubic-bezier(0.2, 0, 0, 1);
+}
+:where(button, [role="button"]):disabled { opacity: 0.5; }
+
+/* ── Reveal (Motion.kt): a list arrives item by item, 45 ms apart, rising 10px. ── */
+@keyframes ds-rise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.ds-reveal {
+  animation: ds-rise 420ms var(--ease-emphasised) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 45ms);
+}
+
+/* ── Screen transitions (AppNavHost.kt), as View Transitions ──────────────── */
+@keyframes ds-vt-in { from { opacity: 0; } }
+@keyframes ds-vt-out { to { opacity: 0; } }
+@keyframes ds-vt-from-right { from { transform: translate3d(14.3vw, 0, 0); } }
+@keyframes ds-vt-to-left { to { transform: translate3d(-14.3vw, 0, 0); } }
+@keyframes ds-vt-from-left { from { transform: translate3d(-14.3vw, 0, 0); } }
+@keyframes ds-vt-to-right { to { transform: translate3d(14.3vw, 0, 0); } }
+@keyframes ds-vt-tab-from-right { from { transform: translate3d(7vw, 0, 0); } }
+@keyframes ds-vt-tab-from-left { from { transform: translate3d(-7vw, 0, 0); } }
+
+::view-transition-group(root) { animation-duration: 460ms; }
+html:active-view-transition-type(push)::view-transition-new(root) {
+  animation: ds-vt-from-right 460ms cubic-bezier(0.2, 0, 0, 1) both, ds-vt-in 300ms ease 160ms both;
+}
+html:active-view-transition-type(push)::view-transition-old(root) {
+  animation: ds-vt-to-left 460ms cubic-bezier(0.2, 0, 0, 1) both, ds-vt-out 160ms ease both;
+}
+html:active-view-transition-type(pop)::view-transition-new(root) {
+  animation: ds-vt-from-left 460ms cubic-bezier(0.2, 0, 0, 1) both, ds-vt-in 300ms ease 160ms both;
+}
+html:active-view-transition-type(pop)::view-transition-old(root) {
+  animation: ds-vt-to-right 460ms cubic-bezier(0.2, 0, 0, 1) both, ds-vt-out 160ms ease both;
+}
+html:active-view-transition-type(tab-forward)::view-transition-new(root) { animation: ds-vt-tab-from-right 300ms cubic-bezier(0.2, 0, 0, 1) both, ds-vt-in 300ms ease both; }
+html:active-view-transition-type(tab-back)::view-transition-new(root) { animation: ds-vt-tab-from-left 300ms cubic-bezier(0.2, 0, 0, 1) both, ds-vt-in 300ms ease both; }
+html:active-view-transition-type(tab-forward)::view-transition-old(root),
+html:active-view-transition-type(tab-back)::view-transition-old(root) { animation: ds-vt-out 150ms ease both; }
+html:active-view-transition-type(fade)::view-transition-old(root) { animation: ds-vt-out 140ms linear both; }
+html:active-view-transition-type(fade)::view-transition-new(root) { animation: ds-vt-in 140ms linear both; }
+::view-transition-group(tabbar) { animation-duration: 300ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+
+/* ── The mascots never stand quite still (Illustrations.kt): a slow bob and sway. ── */
+@keyframes ds-mascot-bob { from { translate: 0 -2.5px; } to { translate: 0 2.5px; } }
+@keyframes ds-mascot-sway { from { rotate: -0.8deg; scale: 0.994; } to { rotate: 0.8deg; scale: 1.006; } }
+.ds-mascot {
+  animation: ds-mascot-bob 2.8s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate, ds-mascot-sway 4.9s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+}
+.ds-mascot-sleep { animation-duration: 4.2s, 4.9s; }

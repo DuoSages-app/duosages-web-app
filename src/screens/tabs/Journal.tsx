@@ -115,7 +115,7 @@ export default function Journal() {
       <h1 className={s.sectionTitle}>Journal</h1>
       {all.length === 0 ? (
         <div className={s.empty}>
-          <img src="/img/mascot_book.webp" alt="" width={140} height={140} decoding="async" />
+          <img className="ds-mascot" src="/img/mascot_book.webp" alt="" width={140} height={140} decoding="async" />
           <p className={s.itemTitle}>Nothing written yet</p>
           <Muted center>Cast your first reading and it will appear here, ready to revisit and annotate.</Muted>
         </div>
@@ -188,8 +188,8 @@ export default function Journal() {
             </div>
           ) : (
             <ul className={s.list} aria-label="Readings">
-              {list.slice(0, shown).map((r) => (
-                <li key={r.id}>
+              {list.slice(0, shown).map((r, i) => (
+                <li key={r.id} className="ds-reveal" style={{ "--i": i } as React.CSSProperties}>
                   <Link to="/reading/$id" params={{ id: r.id }} className={`${s.item} ${s.itemLink}`} preload="intent">
                     <p className={s.itemMeta}>
                       {fmtShortDate(r.createdAt)}

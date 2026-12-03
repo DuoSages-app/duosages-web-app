@@ -100,11 +100,11 @@ function shownTitle(t: Thread): string {
   return title === OPEN_READING_TITLE ? `${title} · ${fmtShortDate(t.createdAt)}` : title;
 }
 
-function ThreadRow({ t, dimmed, gone }: { t: Thread; dimmed?: boolean; gone: (id: string) => boolean }) {
+function ThreadRow({ t, dimmed, gone, i = 0 }: { t: Thread; dimmed?: boolean; gone: (id: string) => boolean; i?: number }) {
   const asked = t.turns.at(-1)?.kind === "CheckIn";
   const line = lastLine(t, gone);
   return (
-    <li>
+    <li className="ds-reveal" style={{ "--i": i } as React.CSSProperties}>
       <Link
         to="/session"
         search={{ t: t.id }}
@@ -165,8 +165,8 @@ export default function Home() {
             </p>
           ) : (
             <ul className={`${s.list} ${h.grid}`} aria-label="Open sessions">
-              {live.map((t) => (
-                <ThreadRow key={t.id} t={t} gone={gone} />
+              {live.map((t, i) => (
+                <ThreadRow key={t.id} t={t} gone={gone} i={i} />
               ))}
             </ul>
           )}
@@ -178,8 +178,8 @@ export default function Home() {
               </button>
               {showQuiet ? (
                 <ul className={`${s.list} ${h.grid} ds-enter`} style={{ marginTop: 0 }} aria-label="Resting sessions">
-                  {quiet.map((t) => (
-                    <ThreadRow key={t.id} t={t} dimmed gone={gone} />
+                  {quiet.map((t, i) => (
+                    <ThreadRow key={t.id} t={t} dimmed gone={gone} i={i} />
                   ))}
                 </ul>
               ) : null}

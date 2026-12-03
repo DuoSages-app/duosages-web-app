@@ -14,9 +14,11 @@ import { classical } from "../data/classicalReading";
 import { showPosition, type SpreadSnapshot } from "../data/spreads";
 import { synthesisFromJson, isSafetyReply, essence, type ReadingSynthesis } from "../domain/synthesis";
 import { openReport } from "../session/ReportReply";
+import { useGlassBar } from "../ui/motion";
+import { hexagramPages, openStage, originOf, tarotPages } from "../stage/store";
 import { firstSentence, paragraphsOf, withParagraphBreaks } from "../domain/text";
 import { fmtFullDate } from "../domain/dates";
-import { plateUrl, tarotDeckFor, loadCatalog } from "../decks/decks";
+import { catalog, plateUrl, tarotDeckFor, loadCatalog } from "../decks/decks";
 import type { SavedReading } from "../domain/models";
 import { Banner, Button, Dialog, DialogActions, Display, Muted } from "../ui/components/ui";
 import { HelpCard } from "./HelpCard";
@@ -49,6 +51,7 @@ interface Shown {
   hexagram: HexagramCast | null;
   spread: SpreadSnapshot | null;
   deckId: string;
+  ichingDeckId: string;
   synthesis: ReadingSynthesis | null;
 }
 
@@ -63,6 +66,7 @@ function fromSaved(r: SavedReading): Shown {
     hexagram: p.hexagram && typeof p.hexagram === "object" ? (p.hexagram as unknown as HexagramCast) : null,
     spread: p.spread && typeof p.spread === "object" ? (p.spread as unknown as SpreadSnapshot) : null,
     deckId: typeof p.deckId === "string" ? p.deckId : "",
+    ichingDeckId: typeof p.ichingDeckId === "string" ? p.ichingDeckId : "",
     synthesis: synthesisFromJson(p.synthesis),
   };
 }
@@ -92,6 +96,7 @@ export default function ReadingPage({
   }, [fresh, gen, saved, id]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const deleteTitle = useId();
+  const bar = useGlassBar<HTMLElement>();
   useEffect(() => void loadCatalog(), []);
 
   const shown: Shown | null = useMemo(() => {
@@ -106,6 +111,7 @@ export default function ReadingPage({
         hexagram: live.hexagram,
         spread: live.spread,
         deckId: live.deckId,
+        ichingDeckId: live.ichingDeckId,
         synthesis: gen.kind === "success" ? gen.synthesis : null,
       };
     }
@@ -128,7 +134,7 @@ export default function ReadingPage({
 
   return (
     <main className={`${s.page} ds-fade`}>
-      <header className={s.topBar}>
+      <header ref={bar} className={`${s.topBar} ds-glass-top`}>
         <button
           className={s.back}
           onClick={() => (onBack ? onBack() : history.length > 1 ? history.back() : void navigate({ to: "/" }))}
@@ -138,7 +144,9 @@ export default function ReadingPage({
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <span className={s.topTitle}>Your Reading</span>
+        <span className={s.topTitle} data-title>
+          Your Reading
+        </span>
         <span className={s.topDate}>{fmtFullDate(shown.createdAt)}</span>
       </header>
 
@@ -147,7 +155,7 @@ export default function ReadingPage({
         <p className={s.questionText}>{open ? "What the cards and coins put in front of you." : shown.question}</p>
       </section>
 
-      <CastPanel cards={shown.cards} hexagram={shown.hexagram} spread={shown.spread} deckId={shown.deckId} />
+      <CastPanel cards={shown.cards} hexagram={shown.hexagram} spread={shown.spread} deckId={shown.deckId} ichingDeckId={shown.ichingDeckId} />
 
       {synthesis ? (
         <ReadingBody
@@ -344,20 +352,30 @@ function Pending() {
 
 // ── The cast ─────────────────────────────────────────────────────────────────
 
-function CastPanel(props: { cards: DrawnCard[]; hexagram: HexagramCast | null; spread: SpreadSnapshot | null; deckId: string }) {
+function CastPanel(props: { cards: DrawnCard[]; hexagram: HexagramCast | null; spread: SpreadSnapshot | null; deckId: string; ichingDeckId: string }) {
   const deck = tarotDeckFor(props.deckId);
-  const [zoom, setZoom] = useState<DrawnCard | null>(null);
-  const zoomTitle = useId();
+  // A card tapped in a reading opens on its meaning; a tap on the card shows the picture alone.
+  const open = (i: number, el: Element) =>
+    openStage({
+      pages: tarotPages(
+        props.cards.map((c) => ({ ...c, position: showPosition(c.position, props.spread?.options ?? null) })),
+        deck,
+      ),
+      index: i,
+      origin: originOf(el),
+      openSheet: true,
+      title: deck.name,
+    });
   return (
     <section className={s.cast} aria-label="The cast">
       <div className={s.castHalf}>
         <p className={s.castTitle}>Tarot</p>
         <ul className={s.cards}>
-          {props.cards.map((c) => {
+          {props.cards.map((c, i) => {
             const stem = CARD_STEM_BY_CODE.get(c.code);
             return (
               <li key={c.code} className={s.cardItem}>
-                <button className={s.cardThumb} onClick={() => setZoom(c)} aria-label={`${c.name}${c.reversed ? ", reversed" : ""}`}>
+                <button className={s.cardThumb} onClick={(e) => open(i, e.currentTarget)} aria-label={`${c.name}${c.reversed ? ", reversed" : ""}. Open`}>
                   {stem ? (
                     <img
                       src={plateUrl(deck, stem, "thumb")}
@@ -378,36 +396,20 @@ function CastPanel(props: { cards: DrawnCard[]; hexagram: HexagramCast | null; s
           })}
         </ul>
       </div>
-      {props.hexagram ? <HexagramPair cast={props.hexagram} /> : null}
-
-      <Dialog open={zoom !== null} onClose={() => setZoom(null)} labelledBy={zoomTitle}>
-        {zoom ? (
-          <>
-            {CARD_STEM_BY_CODE.get(zoom.code) ? (
-              <img
-                className={`${s.zoomImg} ${zoom.reversed ? s.reversedImg : ""}`}
-                src={plateUrl(deck, CARD_STEM_BY_CODE.get(zoom.code)!, "full")}
-                alt=""
-                decoding="async"
-              />
-            ) : null}
-            <Display size={22} as="h2" id={zoomTitle}>
-              {zoom.name}
-              {zoom.reversed ? " (reversed)" : ""}
-            </Display>
-            <Muted>{zoom.meta}</Muted>
-            <DialogActions>
-              <Button onClick={() => setZoom(null)}>Close</Button>
-            </DialogActions>
-          </>
-        ) : null}
-      </Dialog>
+      {props.hexagram ? <HexagramPair cast={props.hexagram} ichingDeckId={props.ichingDeckId} /> : null}
     </section>
   );
 }
 
-function HexagramPair({ cast }: { cast: HexagramCast }) {
+function HexagramPair({ cast, ichingDeckId }: { cast: HexagramCast; ichingDeckId: string }) {
   const c = classical(cast);
+  const decks = useObservable(catalog);
+  const ichingDeck = decks.find((d) => d.kind === "iching" && d.id === ichingDeckId) ?? null;
+  const open = (resulting: boolean, el: Element) => {
+    const pages = hexagramPages(cast, ichingDeck);
+    const first = resulting ? pages.findIndex((p) => p.position === "Resulting hexagram") : 0;
+    openStage({ pages, index: Math.max(0, first), origin: originOf(el), openSheet: true, title: ichingDeck?.name ?? "I Ching", cast });
+  };
   const primary = castSource(cast);
   const changed = cast.changing.length > 0 ? castChangedSource(cast) : null;
   const changedLines = cast.lines.map((v) => (v === 6 ? 7 : v === 9 ? 8 : v));
@@ -415,7 +417,7 @@ function HexagramPair({ cast }: { cast: HexagramCast }) {
     <div className={s.castHalf}>
       <p className={s.castTitle}>I Ching</p>
       <div className={s.hexPair}>
-        <figure className={s.hexFigure}>
+        <figure className={s.hexFigure} role="button" tabIndex={0} aria-label={`${primary.name}. Open`} onClick={(e) => open(false, e.currentTarget)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(false, e.currentTarget))}>
           <HexagramLines lines={cast.lines} moving />
           <figcaption>
             <span className={s.hexNumber}>{primary.number}</span>
@@ -425,7 +427,7 @@ function HexagramPair({ cast }: { cast: HexagramCast }) {
         {changed ? (
           <>
             <span className={s.becomes}>Becomes</span>
-            <figure className={s.hexFigure}>
+            <figure className={s.hexFigure} role="button" tabIndex={0} aria-label={`${changed.name}. Open`} onClick={(e) => open(true, e.currentTarget)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(true, e.currentTarget))}>
               <HexagramLines lines={changedLines} />
               <figcaption>
                 <span className={s.hexNumber}>{changed.number}</span>
@@ -576,7 +578,7 @@ function ReadingBody(props: {
             {x.takeaway.trim() ? <Prose text={x.takeaway} /> : null}
             {x.keepInMind.trim() ? (
               <div className={s.keep}>
-                <img src="/img/mascot_meditate.webp" alt="" width={52} height={52} />
+                <img className="ds-mascot" src="/img/mascot_meditate.webp" alt="" width={52} height={52} />
                 <div>
                   <p className={s.eyebrowGold}>One thing to keep in mind</p>
                   <p className={s.keepText}>{x.keepInMind}</p>
