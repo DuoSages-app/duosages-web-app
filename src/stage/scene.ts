@@ -122,8 +122,25 @@ export function buildScene(img: HTMLImageElement): StageScene | null {
   }
 }
 
-/** Dark ink over a bright band, cream over a dark one (`inkOver`). */
-export const inkOver = (tone: RGB | null | undefined) => (luminance(tone ?? GROUND) > 0.18 ? "#142219" : "#f0e8d4");
+const lin = (c: number) => {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+/** WCAG relative luminance. */
+const relLum = ([r, g, b]: RGB) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const DARK_INK: RGB = [20, 34, 25];
+const CREAM_INK: RGB = [240, 232, 212];
+
+/**
+ * Ink for text laid over the room: whichever of the dark ink and the cream reads with the
+ * higher contrast against what is actually behind it. A fixed brightness threshold put dark
+ * ink on mid-dark plates, where it all but vanished.
+ */
+export const inkOver = (tone: RGB | null | undefined) => {
+  const bg = relLum(tone ?? GROUND);
+  return contrast(bg, relLum(DARK_INK)) > contrast(bg, relLum(CREAM_INK)) ? "#142219" : "#f0e8d4";
+};
 
 export const rgba = ([r, g, b]: RGB, a: number) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
 

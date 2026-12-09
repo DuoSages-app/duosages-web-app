@@ -18,7 +18,9 @@ import { useGlassBar } from "../ui/motion";
 import { hexagramPages, openStage, originOf, tarotPages } from "../stage/store";
 import { firstSentence, paragraphsOf, withParagraphBreaks } from "../domain/text";
 import { fmtFullDate } from "../domain/dates";
-import { catalog, plateUrl, tarotDeckFor, loadCatalog } from "../decks/decks";
+import { catalog, plateUrl, readingIChingDeck, tarotDeckFor, loadCatalog } from "../decks/decks";
+import { HexagramCard } from "../iching/HexagramCard";
+import { useChosenIChingDeck } from "../iching/useChosenIChingDeck";
 import type { SavedReading } from "../domain/models";
 import { Banner, Button, Dialog, DialogActions, Display, Muted } from "../ui/components/ui";
 import { HelpCard } from "./HelpCard";
@@ -404,7 +406,9 @@ function CastPanel(props: { cards: DrawnCard[]; hexagram: HexagramCast | null; s
 function HexagramPair({ cast, ichingDeckId }: { cast: HexagramCast; ichingDeckId: string }) {
   const c = classical(cast);
   const decks = useObservable(catalog);
-  const ichingDeck = decks.find((d) => d.kind === "iching" && d.id === ichingDeckId) ?? null;
+  // The I Ching deck this reading was cast with, else the one chosen now (rememberIChingDeck).
+  const chosen = useChosenIChingDeck();
+  const ichingDeck = readingIChingDeck(ichingDeckId, decks, chosen);
   const open = (resulting: boolean, el: Element) => {
     const pages = hexagramPages(cast, ichingDeck);
     const first = resulting ? pages.findIndex((p) => p.position === "Resulting hexagram") : 0;
@@ -416,9 +420,9 @@ function HexagramPair({ cast, ichingDeckId }: { cast: HexagramCast; ichingDeckId
   return (
     <div className={s.castHalf}>
       <p className={s.castTitle}>I Ching</p>
-      <div className={s.hexPair}>
+      <div className={`${s.hexPair} ${ichingDeck ? s.hexPairCards : ""}`}>
         <figure className={s.hexFigure} role="button" tabIndex={0} aria-label={`${primary.name}. Open`} onClick={(e) => open(false, e.currentTarget)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(false, e.currentTarget))}>
-          <HexagramLines lines={cast.lines} moving />
+          {ichingDeck ? <HexagramCard number={primary.number} lines={cast.lines} deck={ichingDeck} width={92} name={primary.name} /> : <HexagramLines lines={cast.lines} moving />}
           <figcaption>
             <span className={s.hexNumber}>{primary.number}</span>
             <span className={s.hexName}>{primary.name}</span>
@@ -428,7 +432,7 @@ function HexagramPair({ cast, ichingDeckId }: { cast: HexagramCast; ichingDeckId
           <>
             <span className={s.becomes}>Becomes</span>
             <figure className={s.hexFigure} role="button" tabIndex={0} aria-label={`${changed.name}. Open`} onClick={(e) => open(true, e.currentTarget)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(true, e.currentTarget))}>
-              <HexagramLines lines={changedLines} />
+              {ichingDeck ? <HexagramCard number={changed.number} lines={changedLines} deck={ichingDeck} width={92} name={changed.name} /> : <HexagramLines lines={changedLines} />}
               <figcaption>
                 <span className={s.hexNumber}>{changed.number}</span>
                 <span className={s.hexName}>{changed.name}</span>

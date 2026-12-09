@@ -166,3 +166,35 @@ export function prefetchPlates(urls: string[]) {
     img.src = url;
   }
 }
+
+// ── I Ching decks (DeckModels.kt resolveIChingDeck) ──────────────────────────
+
+/** The setting that means "the drawn six lines, chosen on purpose". */
+export const ICHING_DRAWN_LINES = "drawn";
+
+/**
+ * The I Ching deck the hexagrams wear, or null for the drawn figure. Nothing chosen is the
+ * free default (Classical); "drawn" is the figure; a deck that has left the catalog falls
+ * back to the default. With [mayOpen], a deck this account may not use also falls back.
+ */
+export function resolveIChingDeck(chosenId: string | null | undefined, decks: DeckTheme[], mayOpen?: (d: DeckTheme) => boolean): DeckTheme | null {
+  if (chosenId === ICHING_DRAWN_LINES) return null;
+  const iching = decks.filter((d) => d.kind === "iching");
+  const fallback = iching.find((d) => d.id === DEFAULT_ICHING_DECK_ID) ?? null;
+  const chosen = chosenId ? iching.find((d) => d.id === chosenId || d.aliases.includes(chosenId)) : undefined;
+  if (chosen && (!mayOpen || mayOpen(chosen))) return chosen;
+  return fallback;
+}
+
+/**
+ * The I Ching deck a reading's hexagrams are shown in (rememberIChingDeck): the deck it was
+ * cast with, or, for a reading that names none (cast before I Ching decks, or whose deck
+ * has left the catalog), the deck chosen now ([chosen], null when the drawn lines are).
+ */
+export function readingIChingDeck(ichingDeckId: string, decks: DeckTheme[], chosen: DeckTheme | null): DeckTheme | null {
+  const own = ichingDeckId ? decks.find((d) => d.kind === "iching" && (d.id === ichingDeckId || d.aliases.includes(ichingDeckId))) : undefined;
+  return own ?? chosen;
+}
+
+export const hexagramStem = (n: number) => `Hexagram_${String(n).padStart(2, "0")}`;
+

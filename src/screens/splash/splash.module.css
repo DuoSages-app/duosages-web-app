@@ -1,0 +1,122 @@
+/* DuoSages Web — the opening (Splash.tsx). The room is a canvas; the name is text whose
+ * transforms and opacity the same loop writes. Nothing here animates except the exit. */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  contain: strict;
+  background: var(--splash-page);
+}
+
+/* The room's light is the room's, whatever the chrome (Light in SplashScreen.kt). */
+.night {
+  --splash-page: #0e1912;
+  --splash-ink: #f2ebda;
+  --splash-label: #c9a45c;
+}
+
+.morning {
+  --splash-page: #f2ebda;
+  --splash-ink: #24422f;
+  --splash-label: #7f5c1f;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The name, below the table: its column starts 40px above 81.5% of the height. */
+.name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(81.5% - 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.title {
+  margin: 0;
+  transform: translate3d(0, 10px, 0);
+}
+
+/* The clip that moves right as the ink is written; its last fifth (a quarter of the
+ * word's width) is the soft edge. Its width is set from the word's in Splash.tsx. */
+.wipe {
+  display: block;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, #000 80%, transparent);
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform;
+}
+
+.ink {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.33;
+  color: var(--splash-ink);
+  transform: translate3d(125%, 0, 0);
+  will-change: transform;
+}
+
+.subGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+}
+
+.sub {
+  margin: 10px 0 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--splash-label);
+}
+
+.plus {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--splash-label) 70%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 9px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--splash-label);
+}
+
+/* Out of the opening (LaunchGate.kt): the room lifts away with a slight grow — fading in
+ * 360ms, growing to 1.05 over 420ms — and the page arrives beneath it. */
+.leaving {
+  pointer-events: none;
+  animation: splash-leave 420ms var(--ease-emphasised) both;
+}
+
+@keyframes splash-leave {
+  0% { opacity: 1; transform: none; }
+  86% { opacity: 0; }
+  100% { opacity: 0; transform: scale(1.05); }
+}

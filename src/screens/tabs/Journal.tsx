@@ -5,14 +5,15 @@
 // content-visibility so off-screen rows cost no layout or paint.
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { readings, threads } from "../../state/app";
 import { useObservable } from "../../state/observable";
 import { journal } from "../../state/selectors";
-import { fmtShortDate } from "../../domain/dates";
 import type { DrawnCard } from "../../data/tarot";
 import type { SavedReading, Thread } from "../../domain/models";
 import { Muted } from "../../ui/components/ui";
+import { catalog, loadCatalog } from "../../decks/decks";
+import { JournalRow } from "./JournalRow";
+import { useChosenIChingDeck } from "../../iching/useChosenIChingDeck";
 import s from "../../app/shell.module.css";
 import j from "./journal.module.css";
 
@@ -61,6 +62,22 @@ export default function Journal() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const deferredQuery = useDeferredValue(query);
+  const decks = useObservable(catalog);
+  const chosenIChing = useChosenIChingDeck();
+  useEffect(() => void loadCatalog(), []);
+  // The row lays out its cards against its own width, as the app's does.
+  const listRef = useRef<HTMLUListElement>(null);
+  const [rowWidth, setRowWidth] = useState(360);
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setRowWidth(el.clientWidth));
+    ro.observe(el);
+    setRowWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, [all.length > 0]);
+  /** The session a reading was cast in, by its current name. */
+  const sessionName = (r: SavedReading) => (r.threadId ? (threadEntries.get(r.threadId)?.value?.title ?? r.threadTitle) : null) || null;
 
   const index = useMemo(() => new Map(all.map((r) => [r.id, searchText(r)])), [all]);
   const cameBackIds = useMemo(() => {
@@ -187,20 +204,10 @@ export default function Journal() {
               <Muted center>Try a different word, or clear the filter to see the whole record.</Muted>
             </div>
           ) : (
-            <ul className={s.list} aria-label="Readings">
+            <ul ref={listRef} className={s.list} aria-label="Readings">
               {list.slice(0, shown).map((r, i) => (
                 <li key={r.id} className="ds-reveal" style={{ "--i": i } as React.CSSProperties}>
-                  <Link to="/reading/$id" params={{ id: r.id }} className={`${s.item} ${s.itemLink}`} preload="intent">
-                    <p className={s.itemMeta}>
-                      {fmtShortDate(r.createdAt)}
-                      {r.threadTitle ? ` · ${r.threadTitle}` : ""}
-                      {r.notes.some((n) => !n.deleted && n.text.trim()) ? " · Noted" : ""}
-                    </p>
-                    <p className={s.itemTitle} style={{ marginTop: 6 }}>
-                      {r.question || (r.depth === "DAILY" ? "Daily Ritual" : "An open reading")}
-                    </p>
-                    {r.excerpt ? <p className={s.itemBody}>{r.excerpt}</p> : null}
-                  </Link>
+                  <JournalRow reading={r} session={sessionName(r)} decks={decks} chosenIChing={chosenIChing} width={rowWidth} />
                 </li>
               ))}
             </ul>

@@ -637,7 +637,12 @@ function CardStage(props: { request: StageRequest; dismissRequested: boolean; on
     >
       <StageBackdrop scene={scene} alpha={() => m.open.value * (1 - 0.55 * dismissProgress())} />
 
-      <div ref={topChrome} className={s.top} style={{ color: ink, opacity: 0 }}>
+      <div
+        ref={topChrome}
+        className={s.top}
+        // A soft halo of the opposite tone keeps the chrome legible over a busy patch of the room.
+        style={{ color: ink, opacity: 0, "--halo": ink === "#f0e8d4" ? "rgba(0,0,0,0.42)" : "rgba(255,255,255,0.5)" } as React.CSSProperties}
+      >
         <button ref={closeBtn} className={s.close} style={{ color: ink }} onClick={() => void exit()} aria-label="Close">
           <svg viewBox="0 0 12 12" aria-hidden>
             <path d="M0 0L12 12M12 0L0 12" stroke="currentColor" strokeWidth="1.6" />

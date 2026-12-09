@@ -2,6 +2,12 @@
 .cardFig, .hexFig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .cardFig { flex: 0 0 46%; }
 .hexFig { flex: 1; align-items: center; padding-bottom: 8px; }
+/* An I Ching deck's card stands as the Tarot card's equal. */
+/* Same height as the Tarot card (its plates are 1080:1740, the I Ching cards 9:16), tops
+   level, captions starting on one line. */
+.drawCards { align-items: flex-start; justify-content: center; }
+.hexCardFig { flex: 0 0 calc(46% * (9 / 16) / (1080 / 1740)); padding-bottom: 0; }
+.dealIn { animation: ds-deal-in 700ms var(--ease-out) 200ms both; }
 .card {
   appearance: none;
   border: 0;

@@ -7,7 +7,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { catalog, loadCatalog, plateUrl, DEFAULT_ICHING_DECK_ID, type DeckTheme } from "../decks/decks";
+import { catalog, loadCatalog, plateUrl, resolveIChingDeck, DEFAULT_ICHING_DECK_ID, ICHING_DRAWN_LINES, type DeckTheme } from "../decks/decks";
 import { CARD_STEM_BY_CODE, FULL_TAROT_DECK } from "../data/tarot";
 import { DEFAULT_DECK_ID } from "../domain/models";
 import { settings } from "../state/app";
@@ -27,7 +27,7 @@ import s from "./you.module.css";
 import { deckPages, openStage, originOf } from "../stage/store";
 import { hexagramByNumber } from "../data/iching";
 
-export const ICHING_DRAWN_LINES = "drawn";
+export { ICHING_DRAWN_LINES } from "../decks/decks";
 
 const hexCode = (n: number) => `HEX-${String(n).padStart(2, "0")}`;
 const hexStem = (code: string) => `Hexagram_${code.slice(4)}`;
@@ -62,7 +62,8 @@ export default function Decks({ kind }: { kind: "tarot" | "iching" }) {
   const chosenTarot = (d: DeckTheme) => d.id === deckId || d.aliases.includes(deckId) || (!deckId && d.id === DEFAULT_DECK_ID);
   const use = (d: DeckTheme | null) =>
     void settings.update((v) => (iching ? { ...v, ichingDeckId: d ? d.id : ICHING_DRAWN_LINES } : { ...v, deckId: d!.id }));
-  const drawnInUse = iching && (!ichingId || ichingId === ICHING_DRAWN_LINES || !list.some((d) => d.id === ichingId));
+  const ichingInUse = iching ? resolveIChingDeck(ichingId, decks, (d) => opensDeck(e, d)) : null;
+  const drawnInUse = iching && ichingInUse === null;
 
   return (
     <main className={`${s.page} ds-fade`}>
@@ -104,7 +105,7 @@ export default function Decks({ kind }: { kind: "tarot" | "iching" }) {
 
         {list.map((d, i) => {
           const open = opensDeck(e, d);
-          const on = open && (iching ? ichingId === d.id : chosenTarot(d));
+          const on = open && (iching ? ichingInUse?.id === d.id : chosenTarot(d));
           const codes = d.previewCodes.slice(0, 5);
           return (
             <article key={d.id} className={`${s.deck} ${on ? s.deckOn : ""} ds-reveal`} style={{ "--i": i + 1 } as React.CSSProperties}>

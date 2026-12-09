@@ -61,7 +61,8 @@ Ported from the phones' Compose code, numbers included:
 - **Glass**: sticky headers soften the page passing under them and tuck their title away while you read down; a soft blurred edge at the bottom of pushed pages.
 - **Everywhere**: the phones' springs are CSS variables (`--spring-snappy` etc., see ui/motion.ts), press gives with a spring release, lists arrive item by item, You sections fold with their height, pushed pages slide over the ones beneath (View Transitions), the tab bar slides away on pushed pages, dialogs are bottom sheets you can pull down on phone widths, mascots idle.
 - Shared keyframes (`ds-enter`, `ds-fade`, `ds-spin`) must be written `global(ds-enter)` inside a `.module.css`, or the build renames them and nothing animates.
-- Not ported yet: the painted splash scene, the onboarding pages' sideways slides, the reading's rotating wait lines, the Journal's reflow on filter, the iOS floating tab pill, haptics outside the ritual and the stage.
+- **Opening** (onboarding/SplashScreen.kt): the page turns onto the room, a candle (dark theme) or the dawn (light theme) lights it, the name is written in; settled at 4000 ms. One canvas, one rAF loop, once per page load (screens/splash/). The gate waits for it as LaunchGate.kt does, never more than 7 s; reduced motion shows the settled picture.
+- Not ported yet: the onboarding pages' sideways slides, the reading's rotating wait lines, the Journal's reflow on filter, the iOS floating tab pill, haptics outside the ritual and the stage.
 
 ## Rules that keep it compatible with the phones
 

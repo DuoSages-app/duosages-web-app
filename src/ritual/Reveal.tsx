@@ -12,6 +12,7 @@ import { CARD_STEM_BY_CODE, type DrawnCard } from "../data/tarot";
 import { plateUrl, type DeckTheme } from "../decks/decks";
 import { openStage, originOf, tarotPages } from "../stage/store";
 import { EASE_IN_OUT, prefersReducedMotion, springEasing } from "../stage/motion";
+import { useDragPager } from "../ui/motion";
 import s from "./reveal.module.css";
 
 const ASPECT = 1080 / 1740;
@@ -85,6 +86,8 @@ export function RevealPager(props: {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardW]);
+
+  useDragPager(pager, () => cardW + GAP);
 
   const go = (i: number) => {
     const el = pager.current;

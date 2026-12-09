@@ -20,7 +20,7 @@ import { cardsFromPicks, isOpenReading, RitualCast, type Casting, type CoinFace 
 import { settings } from "../state/app";
 import { completeRitual, session, type Session } from "../state/reading";
 import { useObservable } from "../state/observable";
-import { tarotDeckFor, plateUrl, prefetchPlates, loadCatalog } from "../decks/decks";
+import { catalog, resolveIChingDeck, tarotDeckFor, plateUrl, prefetchPlates, loadCatalog } from "../decks/decks";
 import { entitlement, opensDeck } from "../state/entitlement";
 import { BuildingHex, TossedCoin } from "./Coins";
 import { Storm } from "./Storm";
@@ -151,7 +151,7 @@ export function RitualStage({
         drawnByHand,
         deckName: deck.name,
         deckId: deck.id,
-        ichingDeckId: prefs.ichingDeckId,
+        ichingDeckId: resolveIChingDeck(prefs.ichingDeckId, catalog.get(), (d) => opensDeck(entitlement.get(), d))?.id ?? "",
         spread: snapshot(spread, sess.spreadOptions),
       };
       castingRef.current = completeRitual(casting);

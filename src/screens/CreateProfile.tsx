@@ -19,7 +19,10 @@ export default function CreateProfile() {
   const [busy, setBusy] = useState(false);
   const intentsId = useId();
 
+  // Which way the last change went, so the next question slides in from that side.
+  const [forward, setForward] = useState(true);
   const save = (q: number, d: typeof draft) => {
+    if (q !== question) setForward(q > question);
     setQuestion(q);
     setDraft(d);
     launch.saveProfileDraft(q, d);
@@ -44,7 +47,7 @@ export default function CreateProfile() {
 
         <form className={s.stack} style={{ flex: 1, paddingTop: 24 }} onSubmit={next}>
           {question === 0 ? (
-            <div className={s.question} key="name">
+            <div className={`${s.question} ${forward ? s.fromRight : s.fromLeft}`} key="name">
               <div className={s.stackTight}>
                 <Label>First</Label>
                 <Display size={32}>{"What should we\ncall you?"}</Display>
@@ -61,7 +64,7 @@ export default function CreateProfile() {
               />
             </div>
           ) : (
-            <div className={s.question} key="intents">
+            <div className={`${s.question} ${forward ? s.fromRight : s.fromLeft}`} key="intents">
               <div className={s.stackTight}>
                 <Label>Second</Label>
                 <Display size={32} id={intentsId}>

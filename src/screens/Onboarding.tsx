@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Body, Button, Display, Label, PageDots, QuietAction } from "../ui/components/ui";
 import { completeOnboarding, launchState, setOnboardingPage } from "../state/launch";
+import { useDragPager } from "../ui/motion";
 import s from "./launch.module.css";
 
 const PAGES = [
@@ -48,9 +49,23 @@ export default function Onboarding() {
     const el = pager.current;
     if (!el) return;
     let frame = 0;
+    // Each page's words and picture slide a little and fade as it moves off and on, as the
+    // phones' pages do (±w/8, fading), here tied to the swipe itself.
+    const slide = () => {
+      const w = Math.max(1, el.clientWidth);
+      const pos = el.scrollLeft / w;
+      el.querySelectorAll<HTMLElement>("[data-slide]").forEach((node) => {
+        const d = pos - Number(node.dataset.slide);
+        const a = Math.min(1, Math.abs(d));
+        node.style.transform = `translate3d(${d * w * 0.125}px, 0, 0)`;
+        node.style.opacity = String(1 - a * 0.9);
+      });
+    };
+    slide();
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        slide();
         const next = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
         if (next !== pageRef.current) {
           pageRef.current = next;
@@ -65,6 +80,8 @@ export default function Onboarding() {
       cancelAnimationFrame(frame);
     };
   }, []);
+
+  useDragPager(pager, () => pager.current?.clientWidth ?? 1);
 
   const goTo = (next: number) => {
     const el = pager.current;
@@ -101,6 +118,7 @@ export default function Onboarding() {
               aria-label={`${i + 1} of ${PAGES.length}`}
               aria-hidden={i !== page}
             >
+              <div data-slide={i} className={s.slide}>
               <div className={s.art}>
                 <img
                   src={p.art.src}
@@ -118,6 +136,7 @@ export default function Onboarding() {
                 {p.title}
               </Display>
               <Body>{p.body}</Body>
+              </div>
             </section>
           ))}
         </div>

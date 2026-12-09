@@ -12,7 +12,9 @@ import { goToAuth } from "../../state/launch";
 import { fmtFullDate } from "../../domain/dates";
 import { castSource } from "../../data/iching";
 import { CARD_STEM_BY_CODE } from "../../data/tarot";
-import { catalog, plateUrl, tarotDeckFor, loadCatalog } from "../../decks/decks";
+import { catalog, plateUrl, resolveIChingDeck, tarotDeckFor, loadCatalog } from "../../decks/decks";
+import { entitlement, opensDeck } from "../../state/entitlement";
+import { HexagramCard } from "../../iching/HexagramCard";
 import { hexagramPages, openStage, originOf, tarotPages } from "../../stage/store";
 import { localDayKey } from "../../domain/dates";
 import { settings } from "../../state/app";
@@ -48,7 +50,9 @@ export default function Daily() {
   const hex = hexagram ? castSource(hexagram) : null;
   const ichingDeckId = useObservable(settings.value, (v) => v.ichingDeckId);
   const decks = useObservable(catalog);
-  const ichingDeck = decks.find((x) => x.kind === "iching" && x.id === ichingDeckId) ?? null;
+  const ent = useObservable(entitlement);
+  // With an I Ching deck chosen, the day's hexagram is its card, the size of the day's Tarot card.
+  const ichingDeck = resolveIChingDeck(ichingDeckId, decks, (x) => opensDeck(ent, x));
   // The day's card turns over by itself, once per visit per day (DailyScreen.kt).
   const [turnNow] = useState(() => {
     const today = localDayKey();
@@ -63,7 +67,7 @@ export default function Daily() {
       <h1 className={s.sectionTitle}>Today's Draw</h1>
 
       {card && hexagram && hex ? (
-        <section className={d.draw} aria-label="Today's card and hexagram">
+        <section className={`${d.draw} ${ichingDeck ? d.drawCards : ""}`} aria-label="Today's card and hexagram">
           <figure className={d.cardFig}>
             <button
               className={`${d.card} ${turnNow ? d.turning : ""}`}
@@ -81,14 +85,18 @@ export default function Daily() {
             </figcaption>
           </figure>
           <figure
-            className={d.hexFig}
+            className={`${d.hexFig} ${ichingDeck ? d.hexCardFig : ""}`}
             role="button"
             tabIndex={0}
             aria-label={`${hex.name}. Open`}
             onClick={(e) => openStage({ pages: hexagramPages(hexagram, ichingDeck), index: 0, origin: originOf(e.currentTarget), openSheet: true, title: ichingDeck?.name ?? "I Ching", cast: hexagram })}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), e.currentTarget.click())}
           >
-            <HexagramLines lines={hexagram.lines} moving size={72} />
+            {ichingDeck ? (
+              <HexagramCard number={hex.number} lines={hexagram.lines} deck={ichingDeck} name={hex.name} className={turnNow ? d.dealIn : undefined} />
+            ) : (
+              <HexagramLines lines={hexagram.lines} moving size={72} />
+            )}
             <figcaption>
               <span className={d.hexNumber}>Hexagram {hex.number}</span>
               <span className={d.name}>{hex.name}</span>

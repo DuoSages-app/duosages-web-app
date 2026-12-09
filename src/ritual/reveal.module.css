@@ -1,6 +1,6 @@
 /* The reveal: a pager of cards in the lit room (RitualScreen.kt RevealPager). */
 
-.reveal { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.reveal { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; user-select: none; -webkit-user-select: none; }
 
 .counter { display: flex; align-items: center; gap: 18px; padding: 2px 0 12px; transition: color 600ms ease; }
 .counterText { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 120px; }
@@ -33,6 +33,7 @@
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
+  cursor: grab;
   /* The neighbours fade out at the column's edges rather than being cut. */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);

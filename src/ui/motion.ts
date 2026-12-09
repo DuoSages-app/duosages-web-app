@@ -72,3 +72,88 @@ export function useGlassBar<T extends HTMLElement>() {
   }, []);
   return ref;
 }
+
+/**
+ * Lets a mouse (or pen) drag a horizontal scroll-snap pager the way a finger does, and fling
+ * it a page at a time. Touch and trackpads already scroll it natively and are left alone. A
+ * drag never ends in a click on whatever it started over.
+ */
+export function useDragPager(ref: React.RefObject<HTMLElement | null>, pageSpan: () => number) {
+  const spanRef = useRef(pageSpan);
+  spanRef.current = pageSpan;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let drag: { id: number; x0: number; left0: number; t0: number; moved: boolean; lastX: number; lastT: number; v: number } | null = null;
+    let suppressClick = false;
+    let restore = 0;
+
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      const target = e.target as HTMLElement;
+      if (target.closest("input, textarea, select, a[href]")) return;
+      drag = { id: e.pointerId, x0: e.clientX, left0: el.scrollLeft, t0: e.timeStamp, moved: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
+    };
+    const move = (e: PointerEvent) => {
+      const d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0;
+      if (!d.moved) {
+        if (Math.abs(dx) < 6) return;
+        d.moved = true;
+        el.setPointerCapture(e.pointerId);
+        window.clearTimeout(restore);
+        el.style.scrollSnapType = "none";
+        el.style.scrollBehavior = "auto";
+        el.style.cursor = "grabbing";
+      }
+      e.preventDefault();
+      const dt = Math.max(1, e.timeStamp - d.lastT);
+      d.v = 0.7 * d.v + 0.3 * ((e.clientX - d.lastX) / dt);
+      d.lastX = e.clientX;
+      d.lastT = e.timeStamp;
+      el.scrollLeft = d.left0 - dx;
+    };
+    const up = (e: PointerEvent) => {
+      const d = drag;
+      drag = null;
+      if (!d || e.pointerId !== d.id || !d.moved) return;
+      suppressClick = true;
+      el.style.cursor = "";
+      const span = Math.max(1, spanRef.current());
+      const from = Math.round(d.left0 / span);
+      const dx = e.clientX - d.x0;
+      const fling = Math.abs(d.v) > 0.45 || Math.abs(dx) > span * 0.2;
+      const dir = dx < 0 ? 1 : -1;
+      const max = Math.round((el.scrollWidth - el.clientWidth) / span);
+      const to = Math.max(0, Math.min(max, fling ? from + dir : Math.round(el.scrollLeft / span)));
+      el.scrollTo({ left: to * span, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      restore = window.setTimeout(() => {
+        el.style.scrollSnapType = "";
+        el.style.scrollBehavior = "";
+      }, 450);
+    };
+    const click = (e: MouseEvent) => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const dragstart = (e: DragEvent) => e.preventDefault();
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("click", click, true);
+    el.addEventListener("dragstart", dragstart);
+    return () => {
+      window.clearTimeout(restore);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      el.removeEventListener("click", click, true);
+      el.removeEventListener("dragstart", dragstart);
+    };
+  }, [ref]);
+}

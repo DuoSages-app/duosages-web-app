@@ -59,10 +59,11 @@
   scroll-snap-align: center;
   scroll-snap-stop: always;
   padding: 8px var(--gutter) 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  user-select: none;
+  -webkit-user-select: none;
 }
+.slide { display: flex; flex-direction: column; gap: 14px; will-change: transform, opacity; }
+.pager { cursor: grab; }
 .art {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -107,7 +108,11 @@
 .googleMark { width: 18px; height: 18px; flex: none; }
 
 /* Questions slide in from the side they came from. */
-.question { animation: global(ds-enter) 360ms var(--ease-out) both; display: flex; flex-direction: column; gap: 22px; }
+/* ±w/9, fading in 280 ms after 110 ms (CreateProfileScreen.kt). */
+.question { display: flex; flex-direction: column; gap: 22px; }
+.fromRight { animation: ds-q-slide 340ms var(--ease-emphasised) both, global(ds-fade) 280ms ease 110ms both; --from: 11%; }
+.fromLeft { animation: ds-q-slide 340ms var(--ease-emphasised) both, global(ds-fade) 280ms ease 110ms both; --from: -11%; }
+@keyframes ds-q-slide { from { transform: translate3d(var(--from), 0, 0); } to { transform: none; } }
 
 .splash {
   min-height: 100dvh;

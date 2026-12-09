@@ -1,0 +1,65 @@
+/* A reading in the Journal, as the app draws it (JournalScreen.kt ReadingRow). */
+.row {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 0 var(--hairline), 0 10px 24px -18px var(--shadow);
+  padding: 16px;
+  --press: 0.99;
+  transition: scale var(--spring-release-ms, 300ms) var(--spring-release, ease), box-shadow 200ms ease;
+}
+.row:hover { box-shadow: 0 1px 0 var(--hairline), 0 14px 28px -16px var(--shadow); }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.when { display: inline-flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.depth { font-size: 9px; color: var(--gold-ink); }
+.hexName { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.session {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.session svg { width: 14px; height: 14px; flex: none; }
+.cast { margin-top: 10px; display: flex; align-items: flex-end; }
+.cards { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: flex-end; }
+.card {
+  flex: none;
+  width: 52px;
+  height: 92px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface2);
+  box-shadow: 0 2px 6px -3px var(--shadow), inset 0 0 0 1px var(--hairline);
+}
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rev { transform: rotate(180deg); }
+.more { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); align-self: center; }
+.hexes { margin-left: 10px; display: flex; align-items: center; flex: none; }
+.arrow { width: 16px; text-align: center; font-size: 11px; color: var(--muted2); }
+.tile {
+  position: relative;
+  width: 52px;
+  height: 92px;
+  border-radius: 6px;
+  background: var(--surface2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent), 0 2px 6px -3px var(--shadow);
+  display: block;
+}
+.tileFigure { position: absolute; left: 0; right: 0; top: 18px; display: flex; justify-content: center; }
+.tileNumber { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; font-family: ui-monospace, Menlo, monospace; font-size: 8px; font-weight: 500; letter-spacing: 0.06em; color: var(--muted); }
+.question { margin: 12px 0 0; font-family: var(--font-serif); font-weight: 500; font-size: 16px; line-height: 21px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.excerpt { margin: 8px 0 0; font-family: var(--font-serif); font-size: 13px; line-height: 19px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.foot { margin: 10px 0 0; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notes { color: var(--gold-ink); }

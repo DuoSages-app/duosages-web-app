@@ -29,6 +29,9 @@
   /* Covers the screen with room to drift: the phones draw the field at 1.3x. */
   width: max(130vw, calc(130vh * 0.62));
   height: max(130vh, calc(130vw / 0.62));
+  /* The global img rule caps images at their container; the field must overflow it, or
+     its drift uncovers the dark ground at the screen's edge. */
+  max-width: none;
   translate: -50% -50%;
   object-fit: cover;
   image-rendering: auto;
@@ -78,6 +81,8 @@
   transition: transform 160ms var(--ease-out);
 }
 .close:active  { --press: 0.94; }
+.top .close { box-shadow: 0 0 14px var(--halo, transparent); }
+.top .deckName, .top .count { text-shadow: 0 0 10px var(--halo, transparent), 0 0 2px var(--halo, transparent); }
 .close svg { width: 12px; height: 12px; }
 .deckName { text-align: center; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .count { justify-self: end; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; opacity: 0.75; }
