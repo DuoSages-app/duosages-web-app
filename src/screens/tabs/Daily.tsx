@@ -62,9 +62,11 @@ export default function Daily() {
   });
 
   return (
-    <main className={`${s.content} ds-fade`}>
-      <Label>{fmtFullDate(Date.now())}</Label>
-      <h1 className={s.sectionTitle}>Today's Draw</h1>
+    <main className={`${s.content} ${d.page} ds-fade`}>
+      <header className={d.head}>
+        <Label>{fmtFullDate(Date.now())}</Label>
+        <h1 className={s.sectionTitle}>Today's Draw</h1>
+      </header>
 
       {card && hexagram && hex ? (
         <section className={`${d.draw} ${ichingDeck ? d.drawCards : ""}`} aria-label="Today's card and hexagram">

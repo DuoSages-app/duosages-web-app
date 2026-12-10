@@ -182,3 +182,71 @@
 
 .sectionLabel { margin: 26px 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); }
 .mutedLine { margin: 20px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* ── Desktop side navigation (shown from 1024px; see ui/desktop.css) ─────── */
+.sideNav { display: none; }
+@media (min-width: 1024px) {
+  .tabbar { display: none; }
+  .shell { padding-bottom: 32px; }
+  /* A tab's page uses the width: lists go into columns (see each screen). */
+  .content { max-width: var(--wide-max); padding-top: 32px; }
+  .sectionTitle { font-size: 36px; }
+  .sideNav {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--nav-w);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 16px 18px;
+    background: color-mix(in srgb, var(--surface) 70%, var(--page));
+    box-shadow: inset -1px 0 0 var(--hairline);
+    view-transition-name: sidenav;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 22px; }
+  .brand img { border-radius: 999px; }
+  .newSession {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 4px 14px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--forest);
+    color: var(--on-forest);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    box-shadow: 0 10px 22px -14px var(--shadow);
+    transition: filter 160ms ease, scale var(--spring-release-ms, 300ms) var(--spring-release, ease);
+  }
+  .newSession:hover { filter: brightness(1.08); }
+  .newSession svg { width: 18px; height: 18px; }
+  .sideTabs { display: flex; flex-direction: column; gap: 2px; }
+  .sideTab {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 15px;
+    --press: 0.98;
+    transition: background-color 180ms ease, color 180ms ease, scale var(--spring-release-ms, 300ms) var(--spring-release, ease);
+  }
+  .sideTab svg { width: 22px; height: 22px; flex: none; }
+  .sideTab:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); }
+  .sideTab[data-current] { background: var(--gold-soft); color: var(--gold-ink); }
+  .sideMe { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; text-decoration: none; color: var(--ink); min-width: 0; }
+  .sideMe:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .sideMe img { border-radius: 999px; flex: none; }
+  .sideMe > span { min-width: 0; display: flex; flex-direction: column; }
+  .sideMeName { font-weight: 600; font-size: 14px; }
+  .sideMeMail { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

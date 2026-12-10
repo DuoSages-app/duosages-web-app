@@ -71,9 +71,11 @@ export default function Journal() {
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setRowWidth(el.clientWidth));
+    // One column on a phone, several on a desktop: each row lays out against its own width.
+    const measure = () => setRowWidth((el.firstElementChild as HTMLElement | null)?.clientWidth || el.clientWidth);
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    setRowWidth(el.clientWidth);
+    measure();
     return () => ro.disconnect();
   }, [all.length > 0]);
   /** The session a reading was cast in, by its current name. */
@@ -204,7 +206,7 @@ export default function Journal() {
               <Muted center>Try a different word, or clear the filter to see the whole record.</Muted>
             </div>
           ) : (
-            <ul ref={listRef} className={s.list} aria-label="Readings">
+            <ul ref={listRef} className={`${s.list} ${j.grid}`} aria-label="Readings">
               {list.slice(0, shown).map((r, i) => (
                 <li key={r.id} className="ds-reveal" style={{ "--i": i } as React.CSSProperties}>
                   <JournalRow reading={r} session={sessionName(r)} decks={decks} chosenIChing={chosenIChing} width={rowWidth} />

@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./app/App";
 import "./ui/theme.css";
+import "./ui/desktop.css";
 import { installSprings } from "./ui/motion";
 
 installSprings();

@@ -1,0 +1,27 @@
+/* DuoSages Web — the desktop window.
+ *
+ * A phone column stretched or floating in the middle of a monitor is not the app on a
+ * desktop. From 1024px the tabs become a side navigation that stays put, text keeps a
+ * readable measure, and the screens that are lists of cards lay them out across the width
+ * (WideLayout.kt's rule, taken further for a mouse and a big screen).
+ */
+:root { --nav-w: 0px; --wide-max: 560px; }
+
+@media (min-width: 1024px) {
+  :root {
+    --nav-w: 248px;
+    --max-width: 760px;
+    --wide-max: 1200px;
+    --gutter: 36px;
+  }
+  /* Everything but the ritual sits to the right of the side navigation. */
+  .ds-frame:not([data-full]) { padding-left: var(--nav-w); }
+  .ds-frame:not([data-full]) .ds-edge-top,
+  .ds-frame:not([data-full]) .ds-edge-bottom { left: var(--nav-w); }
+  /* A mouse needs to see what it can press. */
+  :where(a[href], button, [role="button"], summary) { cursor: pointer; }
+}
+
+@media (min-width: 1440px) {
+  :root { --nav-w: 272px; --wide-max: 1320px; }
+}

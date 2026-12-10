@@ -216,3 +216,31 @@ a.row { text-decoration: none; }
 .verdict { appearance: none; border: 1px solid var(--hairline-strong); background: none; color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
 .verdictWrong { color: var(--blush); }
 .forget { appearance: none; border: 0; background: none; color: var(--blush); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 14px 0; align-self: center; }
+
+/* ── Desktop ─────────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  .page { padding-top: 24px; }
+  /* You: the sections side by side, the hero across the top. */
+  /* Two columns that pack like a masonry wall: a short section never leaves a hole. */
+  .youPage {
+    max-width: var(--wide-max);
+    display: block;
+    columns: 2;
+    column-gap: 16px;
+  }
+  .youPage > * { break-inside: avoid; margin-bottom: 16px; }
+  .youPage > :not(section), .youPage > .hero { column-span: all; }
+  .youPage > .hero { padding: 28px; margin-bottom: 20px; }
+  .youTitle { font-size: 36px !important; }
+  .heroAvatar { width: 80px; height: 80px; }
+  .heroName { font-size: 28px; }
+  /* Deck pages: the decks in a grid, previews larger. */
+  .wide { max-width: var(--wide-max); }
+  .deckList { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .deck { transition: box-shadow 200ms ease, transform 200ms var(--ease-out); }
+  .deck:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--hairline-strong), 0 18px 32px -22px var(--shadow); }
+  .fan { height: 210px; }
+  .fan img { width: 104px; margin-left: -52px; }
+  .previewGrid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  button.row:hover, a.row:hover { background: var(--surface2); }
+}

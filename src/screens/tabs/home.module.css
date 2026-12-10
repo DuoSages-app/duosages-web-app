@@ -173,3 +173,20 @@
 .choice svg { width: 20px; height: 20px; color: var(--gold); flex: none; }
 .choiceTitle { display: block; font-family: var(--font-serif); font-weight: 500; font-size: 16px; }
 .choiceNote { display: block; font-size: 12px; color: var(--muted); }
+
+/* ── Desktop ─────────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  .page { padding-bottom: 120px; }
+  .hero { min-height: 300px; border-radius: 28px; margin-top: 0; }
+  .heroImg { object-position: right 40%; }
+  .heroText { padding: 40px 44px 120px; }
+  .heroDate { font-size: 11px; }
+  .heroGreeting { font-size: 44px; }
+  .sessionsTitle { font-size: 26px; margin-top: 30px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  /* The new-session action sits at the content's corner, clear of the side navigation. */
+  .fabWrap {
+    right: max(32px, calc((100vw - var(--nav-w) - var(--wide-max)) / 2 + 32px));
+    bottom: 32px;
+  }
+}

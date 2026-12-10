@@ -173,8 +173,8 @@ export default function You() {
   const m = membershipLine(e);
 
   return (
-    <main className={`${s.page} ds-fade`} style={{ paddingBottom: "calc(var(--tabbar-h) + 32px)" }}>
-      <h1 className={s.topTitle} style={{ textAlign: "left", fontSize: 28, marginTop: 8 }}>
+    <main className={`${s.page} ${s.youPage} ds-fade`} style={{ paddingBottom: "calc(var(--tabbar-h) + 32px)" }}>
+      <h1 className={`${s.topTitle} ${s.youTitle}`} style={{ textAlign: "left", fontSize: 28, marginTop: 8 }}>
         You
       </h1>
 

@@ -152,12 +152,14 @@ export default function ReadingPage({
         <span className={s.topDate}>{fmtFullDate(shown.createdAt)}</span>
       </header>
 
+      <aside className={s.side}>
       <section className={s.questionBlock}>
         <p className={s.eyebrow}>{open ? "Open reading" : "Your question"}</p>
         <p className={s.questionText}>{open ? "What the cards and coins put in front of you." : shown.question}</p>
       </section>
 
       <CastPanel cards={shown.cards} hexagram={shown.hexagram} spread={shown.spread} deckId={shown.deckId} ichingDeckId={shown.ichingDeckId} />
+      </aside>
 
       {synthesis ? (
         <ReadingBody
@@ -422,7 +424,13 @@ function HexagramPair({ cast, ichingDeckId }: { cast: HexagramCast; ichingDeckId
       <p className={s.castTitle}>I Ching</p>
       <div className={`${s.hexPair} ${ichingDeck ? s.hexPairCards : ""}`}>
         <figure className={s.hexFigure} role="button" tabIndex={0} aria-label={`${primary.name}. Open`} onClick={(e) => open(false, e.currentTarget)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(false, e.currentTarget))}>
-          {ichingDeck ? <HexagramCard number={primary.number} lines={cast.lines} deck={ichingDeck} width={92} name={primary.name} /> : <HexagramLines lines={cast.lines} moving />}
+          {ichingDeck ? (
+            <span className={s.hexCardBox}>
+              <HexagramCard number={primary.number} lines={cast.lines} deck={ichingDeck} name={primary.name} />
+            </span>
+          ) : (
+            <HexagramLines lines={cast.lines} moving />
+          )}
           <figcaption>
             <span className={s.hexNumber}>{primary.number}</span>
             <span className={s.hexName}>{primary.name}</span>
@@ -432,7 +440,13 @@ function HexagramPair({ cast, ichingDeckId }: { cast: HexagramCast; ichingDeckId
           <>
             <span className={s.becomes}>Becomes</span>
             <figure className={s.hexFigure} role="button" tabIndex={0} aria-label={`${changed.name}. Open`} onClick={(e) => open(true, e.currentTarget)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(true, e.currentTarget))}>
-              {ichingDeck ? <HexagramCard number={changed.number} lines={changedLines} deck={ichingDeck} width={92} name={changed.name} /> : <HexagramLines lines={changedLines} />}
+              {ichingDeck ? (
+                <span className={s.hexCardBox}>
+                  <HexagramCard number={changed.number} lines={changedLines} deck={ichingDeck} name={changed.name} />
+                </span>
+              ) : (
+                <HexagramLines lines={changedLines} />
+              )}
               <figcaption>
                 <span className={s.hexNumber}>{changed.number}</span>
                 <span className={s.hexName}>{changed.name}</span>

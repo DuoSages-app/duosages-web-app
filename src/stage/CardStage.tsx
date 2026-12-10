@@ -117,6 +117,7 @@ function CardStage(props: { request: StageRequest; dismissRequested: boolean; on
   const topChrome = useRef<HTMLDivElement>(null);
   const nameEl = useRef<HTMLDivElement>(null);
   const bottomChrome = useRef<HTMLDivElement>(null);
+  const arrows = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLSpanElement>(null);
   const sheetBody = useRef<HTMLDivElement>(null);
@@ -205,6 +206,7 @@ function CardStage(props: { request: StageRequest; dismissRequested: boolean; on
     const ca = String(chromeAlpha());
     if (topChrome.current) topChrome.current.style.opacity = ca;
     if (bottomChrome.current) bottomChrome.current.style.opacity = ca;
+    if (arrows.current) arrows.current.style.opacity = ca;
     if (nameEl.current) {
       nameEl.current.style.opacity = ca;
       nameEl.current.style.transform = `translate3d(0, ${(1 - m.open.value) * 28}px, 0)`;
@@ -660,6 +662,22 @@ function CardStage(props: { request: StageRequest; dismissRequested: boolean; on
         </h2>
         <span className={s.meta}>{page.meta}</span>
       </div>
+
+      {/* A mouse pages with arrows beside the card; a finger swipes. */}
+      {pages.length > 1 ? (
+        <div ref={arrows} className={s.arrows} style={{ opacity: 0, color: ink }}>
+          <button className={s.arrowBtn} onClick={() => void commitPage(-1)} disabled={index <= 0} aria-label="Previous card">
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button className={s.arrowBtn} onClick={() => void commitPage(1)} disabled={index >= pages.length - 1} aria-label="Next card">
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      ) : null}
 
       <div ref={bottomChrome} className={s.bottom} style={{ opacity: 0 }}>
         {pages.length > 1 && pages.length <= 12 ? (

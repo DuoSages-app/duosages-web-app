@@ -50,7 +50,9 @@ export function RevealPager(props: {
 
   // As wide as the width allows with a little of each neighbour showing, or as tall as the
   // height allows under the counter.
-  const cardW = Math.max(132, Math.min(box.w - 64, (box.h - 190) * ASPECT, 360));
+  // A desktop window shows the cards larger; the height still decides.
+  const cap = typeof matchMedia === "function" && matchMedia("(min-width: 1024px)").matches ? 480 : 360;
+  const cardW = Math.max(132, Math.min(box.w - 64, (box.h - 190) * ASPECT, cap));
   const side = Math.max(0, (box.w - cardW) / 2);
 
   // Neighbours smaller and quieter, live with the scroll.

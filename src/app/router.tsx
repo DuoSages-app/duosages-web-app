@@ -16,6 +16,11 @@ import s from "./shell.module.css";
 import { ConsentDialog } from "./ConsentDialog";
 import { ReportHost } from "../session/ReportReply";
 import { CardStageHost } from "../stage/CardStage";
+import { useObservable } from "../state/observable";
+import { profile } from "../state/app";
+import { authState } from "../cloud/auth";
+import { userOf } from "../cloud/types";
+import { greetingName } from "../domain/models";
 
 const TABS = [
   { to: "/", label: "Home", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
@@ -49,12 +54,57 @@ function TabBar(props: { hidden: boolean }) {
   );
 }
 
+/**
+ * On a desktop window the tabs are a side navigation that stays on every page (the ritual
+ * apart, which takes the whole screen). On a phone it is not drawn; the tab bar is.
+ */
+function SideNav() {
+  const path = useRouterState({ select: (st) => st.location.pathname });
+  const p = useObservable(profile.value);
+  const user = useObservable(authState, userOf);
+  const current = (to: string) => (to === "/" ? path === "/" || path.startsWith("/session") || path.startsWith("/reading/") : path.startsWith(to));
+  return (
+    <nav className={s.sideNav} aria-label="Main">
+      <Link to="/" className={s.brand}>
+        <img src="/img/mascot_avatar.webp" alt="" width={34} height={34} />
+        DuoSages
+      </Link>
+      <Link to="/session" search={{}} className={s.newSession}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        New session
+      </Link>
+      <div className={s.sideTabs}>
+        {TABS.map((t) => (
+          <Link key={t.to} to={t.to} className={s.sideTab} data-current={current(t.to) || undefined} preload="intent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d={t.icon} />
+            </svg>
+            {t.label}
+          </Link>
+        ))}
+      </div>
+      <Link to="/you" className={s.sideMe}>
+        <img src="/img/mascot_avatar.webp" alt="" width={36} height={36} />
+        <span>
+          <span className={s.sideMeName}>{greetingName(p)}</span>
+          <span className={s.sideMeMail}>{user?.email ?? "Not signed in"}</span>
+        </span>
+      </Link>
+    </nav>
+  );
+}
+
 /** Full-screen places (the ritual, a reading) hide the tab bar. */
 function Chrome() {
   const path = useRouterState({ select: (st) => st.location.pathname });
   const bare = path.startsWith("/dev/") || path.startsWith("/cast") || path.startsWith("/reading/") || path.startsWith("/session") || path.startsWith("/you/");
+  // The ritual is the whole screen on every size; everything else sits beside the side navigation on a desktop.
+  const full = path.startsWith("/cast") || path.startsWith("/dev/");
   return (
-    <div className={bare ? undefined : s.shell}>
+    <div className={`${bare ? "" : s.shell} ds-frame`} data-full={full || undefined} data-tab={bare ? undefined : ""}>
+      {full ? null : <SideNav />}
       <Outlet />
       {bare ? null : <div className="ds-edge-top" aria-hidden />}
       <TabBar hidden={bare} />

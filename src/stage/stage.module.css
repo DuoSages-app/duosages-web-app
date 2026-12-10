@@ -279,3 +279,38 @@
 @media (prefers-reduced-motion: reduce) {
   .cloud, .sweep, .hint { animation: none; }
 }
+
+/* Previous / next beside the card, for a mouse on a wide window. */
+.arrows { display: none; }
+@media (hover: hover) and (min-width: 768px) {
+  .arrows {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 44%;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 max(24px, calc(50vw - 420px));
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+  .arrowBtn {
+    pointer-events: auto;
+    appearance: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    display: grid;
+    place-items: center;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: background-color 180ms ease, opacity 200ms ease, scale var(--spring-release-ms, 300ms) var(--spring-release, ease);
+  }
+  .arrowBtn:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
+  .arrowBtn:disabled { opacity: 0.25; cursor: default; }
+  .arrowBtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}

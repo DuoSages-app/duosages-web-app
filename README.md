@@ -64,6 +64,16 @@ Ported from the phones' Compose code, numbers included:
 - **Opening** (onboarding/SplashScreen.kt): the page turns onto the room, a candle (dark theme) or the dawn (light theme) lights it, the name is written in; settled at 4000 ms. One canvas, one rAF loop, once per page load (screens/splash/). The gate waits for it as LaunchGate.kt does, never more than 7 s; reduced motion shows the settled picture.
 - Not ported yet: the onboarding pages' sideways slides, the reading's rotating wait lines, the Journal's reflow on filter, the iOS floating tab pill, haptics outside the ritual and the stage.
 
+## Desktop
+
+From 1024px wide the web app is laid out for a desktop, not a phone column in the middle of a monitor (`src/ui/desktop.css` plus a `@media (min-width: 1024px)` block in each screen's stylesheet):
+
+- A side navigation (brand, New session, the four places, you) replaces the bottom tab bar and stays on every page but the ritual.
+- Home's sessions and the Journal's readings go into columns; the deck pages into a grid; You's sections into two packed columns.
+- Daily puts the cards on the left and the insight beside them; a reading keeps the question and the cast pinned on the left, large, while the reading scrolls on the right.
+- The ritual's reveal cards grow; the card view has previous/next buttons for a mouse; everything clickable shows a pointer and a hover state.
+- Below 1024px nothing changes: the phone layout is the phone app's.
+
 ## Rules that keep it compatible with the phones
 
 - **Same rows, same rules.** Column names, defaults, tombstones, `client_updated_at` as the only conflict input, and every merger match the Kotlin code. If you change one side, change the other.

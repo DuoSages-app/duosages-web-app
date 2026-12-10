@@ -66,7 +66,7 @@ export default function Decks({ kind }: { kind: "tarot" | "iching" }) {
   const drawnInUse = iching && ichingInUse === null;
 
   return (
-    <main className={`${s.page} ds-fade`}>
+    <main className={`${s.page} ${s.wide} ds-fade`}>
       <header className={`${s.top} ds-glass-top`}>
         <button className={s.back} onClick={() => void navigate({ to: "/you" })} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

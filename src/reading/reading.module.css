@@ -233,3 +233,34 @@
 .noteLink { appearance: none; border: 0; background: none; padding: 6px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-ink); }
 .noteDanger { color: var(--blush); }
 .journalGate { border-radius: 14px; padding: 14px 16px; background: var(--gold-soft); }
+
+/* An I Ching deck's card in the cast, the Tarot thumbnails' width. */
+.hexCardBox { display: block; width: 92px; }
+
+/* The question and the cast: one block in the column on a phone. */
+.side { display: flex; flex-direction: column; gap: 20px; }
+
+/* Desktop: the cast stays on the left, large, while the reading scrolls on the right. */
+@media (min-width: 1024px) {
+  .page {
+    max-width: 1240px;
+    display: grid;
+    grid-template-columns: minmax(340px, 440px) minmax(0, 700px);
+    column-gap: 56px;
+    row-gap: 24px;
+    align-items: start;
+    justify-content: center;
+    padding-top: 12px;
+  }
+  .page > * { grid-column: 2; }
+  .page > header { grid-column: 1 / -1; }
+  .side { grid-column: 1; grid-row: 2 / span 20; position: sticky; top: 76px; max-height: calc(100dvh - 96px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 8px; }
+  .questionText { font-size: 22px; }
+  .cards { flex-wrap: wrap; overflow: visible; gap: 16px; }
+  .cardItem { width: 120px; }
+  .cardThumb { width: 120px; border-radius: 10px; }
+  .cardThumb:hover { transform: translateY(-3px); box-shadow: 0 14px 24px -14px var(--shadow); }
+  .hexFigure:hover { transform: translateY(-3px); }
+  .hexCardBox { width: 120px; }
+  .hexPairCards .becomes { margin-top: 98px; }
+}
